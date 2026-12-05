@@ -5,7 +5,10 @@
 #include "pico/stdlib.h"
 
 #ifndef HSTX
-#if GPIOHSTXD0 && GPIOHSTXD1 && GPIOHSTXD2 && GPIOHSTXCK && PICO_RP2350
+/* As in pico_shared's frens_display.h, HSTX means the RP2350 RGB555
+ * framebuffer: HSTX video pins, or the SPI LCD of HW_CONFIG 19 (FRENS_LCD),
+ * which has the same framebuffer. Without it the palette would be RGB444. */
+#if (GPIOHSTXD0 && GPIOHSTXD1 && GPIOHSTXD2 && GPIOHSTXCK && PICO_RP2350) || FRENS_LCD
 #define HSTX 1
 #else
 #define HSTX 0

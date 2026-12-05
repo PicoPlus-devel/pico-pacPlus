@@ -56,6 +56,8 @@ The [Pico Computer 3](https://github.com/UKTailwind/Pico-Computer-3) is supporte
 
 The [PCB for the Waveshare RP2350-PiZero](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-waveshare-rp2350-pizero), designed by Liu Szuping ([szuping](https://github.com/szuping)), is supported as well. Video goes through the HDMI port of the PCB, and sound through HDMI, or through the audio jack with *External Audio* in the settings menu. Up to two NES or SNES controllers connect to the controller ports of the PCB, or Bluetooth controllers through an ESP32 module running [BlueRetro](https://github.com/darthcloud/blueretro) in its socket. PSRAM is optional and has to be soldered onto the RP2350-PiZero. The PCB design is not yet available.
 
+The Adafruit Fruit Jam can also be used with the [Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) display instead of a monitor; see [Fruit Jam Touch Deck](#fruit-jam-touch-deck).
+
 ### PSRAM
 
 Some boards support up to 8 MB of PSRAM. When PSRAM is detected the emulator uses it automatically, giving much faster game startup (no flash-and-reboot step).
@@ -152,6 +154,17 @@ Flash `picoPacPlus_WaveShare2350USBA_arm_piousb.uf2`. The game controller plugs 
 The parts list, build instructions and case are in the [Instructables guide, steps 2 and 3](https://www.instructables.com/PicoNES-RaspberryPi-Pico-Based-NES-Emulator/#step2). See also [PicoNES Micro](https://github.com/PicoPlus-devel/pico_shared/blob/main/PCB/README.md#picones-micro-waveshare-rp2350-usb-a) in the PCB README.
 
 <img src="https://github.com/user-attachments/assets/1d6051f2-1393-40e1-aad0-e39ffb7717a0" width="480" alt="PicoNES Micro in its 3D-printed case">
+
+***
+
+## Fruit Jam Touch Deck
+
+The [Adafruit Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) is a 320x240 display that plugs onto the Fruit Jam and is used instead of a monitor. There is no HDMI output. Flash `picoPacPlus_AdafruitFruitJamTouchDeck_arm_piousb.uf2` instead of the Fruit Jam binary.
+
+- The picture fills the display.
+- Screen Mode, Scanline Type, Display Mode, External Audio and Overscan fix in menu are not offered: the display has no scanlines and no overscan, and sound always comes from the speaker or the headphone jack of the Fruit Jam. SELECT + UP/DOWN has no effect.
+- The touch screen and the buttons of the Touch Deck are not used.
+- The USB-C port of the Fruit Jam appears on a computer as a serial port that carries the emulator's log messages, and in [USB drive mode](#usb-drive-mode) also as a drive.
 
 ***
 
@@ -279,6 +292,8 @@ Behaviour depends on where controllers are connected on your board.
 | Controllers on the console's own USB port | That port is the one connected to the computer, so a USB controller cannot be used while the card is mounted. Press Button1 on a controller in the NES controller port, or eject the drive on the computer. The console restarts afterwards. |
 | RP2040 boards | As above, and the screen is switched off for as long as the card is mounted. These boards cannot drive the video output while the computer is reading the card. The menu explains this first and lets you go back without mounting anything. |
 
+On the Fruit Jam with the [Touch Deck](#fruit-jam-touch-deck) (HW_CONFIG 19), the USB-C port is also the serial port for log messages. Entering and leaving USB drive mode disconnects and reconnects the port for about a second, as the drive is added to it and removed again.
+
 > [!CAUTION]
 > Eject the drive on the computer rather than pressing Button1. Ejecting makes the computer write out anything it still had cached, and the console leaves USB drive mode on its own once it has. Pressing Button1 while the computer still has the drive open can leave files on the card incomplete.
 
@@ -287,11 +302,11 @@ Behaviour depends on where controllers are connected on your board.
 Gamepad:
 
 - **SELECT + START**: open the settings menu — quit back to the SD card menu, or adjust settings and resume.
-- **SELECT + UP / SELECT + DOWN**: switch screen modes
+- **SELECT + UP / SELECT + DOWN**: switch screen modes. No effect on the [Fruit Jam Touch Deck](#fruit-jam-touch-deck).
 - **START + Button2**: toggle framerate display
 - **Pimoroni Pico DV Demo Base only** — SELECT + LEFT: switch audio output to the speakers on the line-out jack.
 - **Fruit Jam only**:
-  - SELECT + UP: toggle scanlines
+  - SELECT + UP: toggle scanlines. Not with the Touch Deck, which has no scanlines.
   - Pushbutton 2 (on board) or SELECT + RIGHT: toggle VU meter on/off
   - START + LEFT/RIGHT: adjust volume of the built-in speaker and external audio jack
 
@@ -382,6 +397,7 @@ Options:
      15: Olimex RP2040-PICO-PC with a Pico 2 (RP2350 only)
      17: Pico Computer 3 (PC3): HSTX video, I2S audio, USB hub (RP2350 only)
      18: Waveshare RP2350-PiZero on a PCB designed by Liu Szuping: HSTX video, I2S audio, BlueRetro - PIO USB enabled, -u implied.
+     19: Adafruit Fruit Jam with the Fruit Jam Touch Deck 2.8" (ILI9341 LCD). Console over USB - PIO USB enabled, -u implied.
 ```
 
 When using Visual Studio Code, choose the Release or the RelWithDebInfo build variant.

@@ -77,7 +77,7 @@ const int8_t g_settings_visibility_o2em[MOPT_COUNT] = {
     [MOPT_FONT_COLOR]              = 1,                    // Font Color
     [MOPT_FONT_BACK_COLOR]         = 1,                    // Font Back Color
     [MOPT_FRUITJAM_VUMETER]        = ENABLE_VU_METER,      // VU Meter
-    [MOPT_FRUITJAM_VOLUME_CONTROL] = (HW_CONFIG == 8),     // Fruit Jam Volume Control
+    [MOPT_FRUITJAM_VOLUME_CONTROL] = (HW_CONFIG == 8 || HW_CONFIG == 19), // Fruit Jam Volume Control
     [MOPT_DMG_PALETTE]             = 0,                    // DMG Palette (NES emulator does not use GameBoy palettes)
     [MOPT_BORDER_MODE]             = 0,                    // Border Mode (Super Gameboy style borders not applicable for NES)
     [MOPT_RAPID_FIRE_ON_A]         = 0,                    // Rapid Fire on A
@@ -745,14 +745,14 @@ extern "C" void o2em_poll_input()
                     settings.flags.displayFrameRate = !settings.flags.displayFrameRate;
                 else if (pushed & LEFT)
                 {
-#if HW_CONFIG == 8
+#if HW_CONFIG == 8 || HW_CONFIG == 19
                     settings.fruitjamVolumeLevel = std::max((int8_t)-63, (int8_t)(settings.fruitjamVolumeLevel - 1));
                     EXT_AUDIO_SETVOLUME(settings.fruitjamVolumeLevel);
 #endif
                 }
                 else if (pushed & RIGHT)
                 {
-#if HW_CONFIG == 8
+#if HW_CONFIG == 8 || HW_CONFIG == 19
                     settings.fruitjamVolumeLevel = std::min((int8_t)23, (int8_t)(settings.fruitjamVolumeLevel + 1));
                     EXT_AUDIO_SETVOLUME(settings.fruitjamVolumeLevel);
 #endif
@@ -773,9 +773,11 @@ extern "C" void o2em_poll_input()
                 {
 #if EXT_AUDIO_IS_ENABLED && !HSTX
                     settings.flags.useExtAudio = !settings.flags.useExtAudio;
-#else
+#elif !FRENS_LCD
                     settings.flags.useExtAudio = 0;
 #endif
+                    // On the LCD (FRENS_LCD) sound always goes to the DAC: there is no HDMI
+                    // audio to switch to.
                 }
 #if ENABLE_VU_METER
                 else if (pushed & RIGHT)
@@ -889,7 +891,7 @@ int main()
     printf("Build date: %s\n", __DATE__);
     printf("Build time: %s\n", __TIME__);
     printf("CPU freq: %d kHz\n", clock_get_hz(clk_sys) / 1000);
-#if HSTX
+#if FRENS_HDMI
     printf("HSTX freq: %d\n", clock_get_hz(clk_hstx) / 1000);
 #endif
     printf("Stack size: %d bytes\n", PICO_STACK_SIZE);
