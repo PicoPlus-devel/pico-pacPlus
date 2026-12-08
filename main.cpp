@@ -355,7 +355,7 @@ extern "C" void __not_in_flash_func(o2em_render_frame)(Byte *vscreen, Byte *col,
     {
         for (int y = 0; y < vis_h; y++)
         {
-            WORD *dst = &Frens::framebuffer[y * 320];
+            WORD *dst = Frens::Video::fbLine(y);
             Byte *src = vscreen + y * src_stride;
 #if PICO_RP2350
             for (int x = 0; x < vis_w; x++)
@@ -400,7 +400,7 @@ extern "C" void __not_in_flash_func(o2em_render_frame)(Byte *vscreen, Byte *col,
             char fpsString[2] = { (char)('0' + (fps / 10)), (char)('0' + (fps % 10)) };
             for (int y = 8; y < 16; y++)
             {
-                WORD *fpsBuffer = &Frens::framebuffer[y * 320 + 4];
+                WORD *fpsBuffer = Frens::Video::fbLine(y) + 4;
                 int rowInChar = y - 8;
                 for (int i = 0; i < 2; i++)
                 {
@@ -823,12 +823,7 @@ static void processPerFrame()
 #if NES_PIN_CLK != -1
     nespad_read_start();
 #endif
-    auto count =
-#if !HSTX
-        dvi_->getFrameCounter();
-#else
-        hstx_getframecounter();
-#endif
+    auto count = Frens::Video::frameCount();
     long onOff = (count / 60) & 1;
     Frens::blinkLed(onOff);
 #if NES_PIN_CLK != -1
