@@ -27,6 +27,10 @@ Release notes are below, newest first. [Binaries for every board configuration a
 - **Adafruit Fruit Jam Touch Deck.** The emulator now runs on an Adafruit Fruit Jam with the [Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) display instead of a monitor. Sound comes from the speaker or the headphone jack of the Fruit Jam. See [Fruit Jam Touch Deck](https://github.com/PicoPlus-devel/pico-pacPlus#fruit-jam-touch-deck).
 - **USB controllers.** A USB controller that briefly stopped responding stayed unresponsive until it was plugged in again. It now recovers by itself.
 
+## Fixes
+
+- **Boards with a Raspberry Pi Pico (RP2040):** in rare cases red lines could flicker on the screen or the picture could freeze. This was found in the Game Boy and Master System emulators, which use the same video code.
+
 # v0.7_bl
 
 This version is built for [pico-bootLoader](https://github.com/PicoPlus-devel/pico-bootLoader) only, and is included in its SD-card archive. It has no release of its own: without pico-bootLoader, keep using v0.7.
