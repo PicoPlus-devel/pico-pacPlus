@@ -29,7 +29,7 @@ Release notes are below, newest first. [Binaries for every board configuration a
 
 ## Fixes
 
-- **Boards with a Raspberry Pi Pico (RP2040):** in rare cases red lines could flicker on the screen or the picture could freeze. This was found in the Game Boy and Master System emulators, which use the same video code.
+- **Boards with a Raspberry Pi Pico (RP2040):** a fault in the video output could make the picture freeze. It was found in the Game Boy emulator, which uses the same video code.
 
 # v0.7_bl
 
