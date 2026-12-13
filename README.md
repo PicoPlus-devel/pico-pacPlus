@@ -58,6 +58,8 @@ The [PCB for the Waveshare RP2350-PiZero](https://github.com/PicoPlus-devel/pico
 
 The Adafruit Fruit Jam can also be used with the [Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) display instead of a monitor; see [Fruit Jam Touch Deck](#fruit-jam-touch-deck).
 
+The emulator also runs on the PicoPocket and PicoPocket Royale handhelds, with their own display, buttons and speaker; see [PicoPocket and PicoPocket Royale](#picopocket-and-picopocket-royale).
+
 ### PSRAM
 
 Some boards support up to 8 MB of PSRAM. When PSRAM is detected the emulator uses it automatically, giving much faster game startup (no flash-and-reboot step).
@@ -71,6 +73,7 @@ Some boards support up to 8 MB of PSRAM. When PSRAM is detected the emulator use
 | [Olimex RP2040-PICO-PC](https://www.olimex.com/Products/MicroPython/PICO/RP2040-PICO-PC/) with a Pico 2 | No — optional (chip select on GPIO 8) |
 | [Pico Computer 3](https://github.com/UKTailwind/Pico-Computer-3) | Yes — pre-installed |
 | [PCB for the Waveshare RP2350-PiZero](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-waveshare-rp2350-pizero) | No — optional, must be soldered onto the RP2350-PiZero |
+| [PicoPocket and PicoPocket Royale](#picopocket-and-picopocket-royale) | No |
 
 ***
 
@@ -167,6 +170,18 @@ The [Adafruit Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) 
 - Screen Mode, Scanline Type, Display Mode, External Audio and Overscan fix in menu are not offered: the display has no scanlines and no overscan, and sound always comes from the speaker or the headphone jack of the Fruit Jam. SELECT + UP/DOWN has no effect.
 - The touch screen and the buttons of the Touch Deck are not used.
 - The USB-C port of the Fruit Jam appears on a computer as a serial port that carries the emulator's log messages, and in [USB drive mode](#usb-drive-mode) also as a drive.
+
+## PicoPocket and PicoPocket Royale
+
+The [PicoPocket and PicoPocket Royale](https://github.com/Megazoids-Hut/PicoPocket-Royale) are handhelds by Megazoid's Hut, built around a Raspberry Pi Pico 2, with a 320x240 display, a D-pad, four buttons, a speaker and a microSD card slot. Both use the same file, `picoPacPlus_PicoPocket_arm.uf2`. Only the Pico 2 (RP2350) versions of the handhelds are supported.
+
+- **Buttons:** as on a NES controller, B is Button1 and A is Button2; there is no Button3. X is START and Y is SELECT, so Y + X opens the settings menu.
+- **Colors:** the display of the PicoPocket (2 inch) needs its colors inverted, the display of the PicoPocket Royale (2.8 inch) does not. Colors are not inverted by default. If the picture looks like a photographic negative, set **Invert Colors** in the settings menu to ON. The choice is stored in `/lcd.txt` on the SD card and applies to every emulator and to [pico-bootLoader](https://github.com/PicoPlus-devel/pico-bootLoader). The file can also be written on a computer: the line `INVERT=1` inverts the colors, `INVERT=0` does not.
+- The picture fills the display, as on the [Fruit Jam Touch Deck](#fruit-jam-touch-deck).
+- **Sound:** through the speaker, and on the PicoPocket Royale also through the headphone jack, at a fixed level. There is no volume setting.
+- **No PSRAM:** the selected game is written to flash before it starts.
+
+Support for these handhelds was contributed by Gavin Knight ([DynaMight1124](https://github.com/DynaMight1124)).
 
 ***
 
