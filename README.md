@@ -2,7 +2,7 @@
 
 ## Introduction
 
-**pico-pacPlus** is an Odyssey 2 / VideoPac (G7000) emulator for RP2040- and RP2350-based microcontrollers. It is based on the [O2EM](https://sourceforge.net/projects/o2em/) emulator core by Daniel Boris and Andre de la Rocha and the [O2EM2](https://music.mzis.net/bin/o2em2/) enhancements by LABBE Corentin, integrated with the video, audio, menu, and SD card framework from [pico-infonesPlus](https://github.com/PicoPlus-devel/pico-infonesPlus).
+**pico-pacPlus** is an Odyssey 2 / VideoPac (G7000) emulator for RP2040- and RP2350-based microcontrollers. It is based on the [O2EM](https://sourceforge.net/projects/o2em/) emulator core by Daniel Boris and Andre de la Rocha and the [O2EM2](https://music.mzis.net/bin/o2em2/) enhancements by LABBE Corentin, integrated with the video, audio, menu, and SD card framework from [pico-infonesPlus](https://github.com/PicoPlus-devel/pico-infonesPlus). Besides HDMI, LCD screens are supported, starting with the [Fruit Jam Touch Deck](#fruit-jam-touch-deck) and the [PicoPocket handhelds](#picopocket-and-picopocket-royale).
 
 | | |
 |-----|-----|
@@ -56,6 +56,10 @@ The [Pico Computer 3](https://github.com/UKTailwind/Pico-Computer-3) is supporte
 
 The [PCB for the Waveshare RP2350-PiZero](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-waveshare-rp2350-pizero), designed by Liu Szuping ([szuping](https://github.com/szuping)), is supported as well. Video goes through the HDMI port of the PCB, and sound through HDMI, or through the audio jack with *External Audio* in the settings menu. Up to two NES or SNES controllers connect to the controller ports of the PCB, or Bluetooth controllers through an ESP32 module running [BlueRetro](https://github.com/darthcloud/blueretro) in its socket. PSRAM is optional and has to be soldered onto the RP2350-PiZero. The PCB design is not yet available.
 
+The Adafruit Fruit Jam can also be used with the [Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) display instead of a monitor; see [Fruit Jam Touch Deck](#fruit-jam-touch-deck).
+
+The emulator also runs on the PicoPocket and PicoPocket Royale handhelds, with their own display, buttons and speaker; see [PicoPocket and PicoPocket Royale](#picopocket-and-picopocket-royale).
+
 ### PSRAM
 
 Some boards support up to 8 MB of PSRAM. When PSRAM is detected the emulator uses it automatically, giving much faster game startup (no flash-and-reboot step).
@@ -69,6 +73,7 @@ Some boards support up to 8 MB of PSRAM. When PSRAM is detected the emulator use
 | [Olimex RP2040-PICO-PC](https://www.olimex.com/Products/MicroPython/PICO/RP2040-PICO-PC/) with a Pico 2 | No — optional (chip select on GPIO 8) |
 | [Pico Computer 3](https://github.com/UKTailwind/Pico-Computer-3) | Yes — pre-installed |
 | [PCB for the Waveshare RP2350-PiZero](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-waveshare-rp2350-pizero) | No — optional, must be soldered onto the RP2350-PiZero |
+| [PicoPocket and PicoPocket Royale](#picopocket-and-picopocket-royale) | No |
 
 ***
 
@@ -152,6 +157,31 @@ Flash `picoPacPlus_WaveShare2350USBA_arm_piousb.uf2`. The game controller plugs 
 The parts list, build instructions and case are in the [Instructables guide, steps 2 and 3](https://www.instructables.com/PicoNES-RaspberryPi-Pico-Based-NES-Emulator/#step2). See also [PicoNES Micro](https://github.com/PicoPlus-devel/pico_shared/blob/main/PCB/README.md#picones-micro-waveshare-rp2350-usb-a) in the PCB README.
 
 <img src="https://github.com/user-attachments/assets/1d6051f2-1393-40e1-aad0-e39ffb7717a0" width="480" alt="PicoNES Micro in its 3D-printed case">
+
+***
+
+## Fruit Jam Touch Deck
+
+<img src="assets/TouchDeck.jpg" width="400" alt="The Fruit Jam Touch Deck 2.8-inch display (Rev A) on a Fruit Jam">
+
+The [Adafruit Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) is a 320x240 display that plugs onto the Fruit Jam and is used instead of a monitor. There is no HDMI output. Flash `picoPacPlus_AdafruitFruitJamTouchDeck_arm_piousb.uf2` instead of the Fruit Jam binary.
+
+- The picture fills the display.
+- Screen Mode, Scanline Type, Display Mode, External Audio and Overscan fix in menu are not offered: the display has no scanlines and no overscan, and sound always comes from the speaker or the headphone jack of the Fruit Jam. SELECT + UP/DOWN has no effect.
+- The touch screen and the buttons of the Touch Deck are not used.
+- The USB-C port of the Fruit Jam appears on a computer as a serial port that carries the emulator's log messages, and in [USB drive mode](#usb-drive-mode) also as a drive.
+
+## PicoPocket and PicoPocket Royale
+
+The [PicoPocket and PicoPocket Royale](https://github.com/Megazoids-Hut/PicoPocket-Royale) are handhelds by Megazoid's Hut, built around a Raspberry Pi Pico 2, with a 320x240 display, a D-pad, four buttons, a speaker and a microSD card slot. Both use the same file, `picoPacPlus_PicoPocket_arm.uf2`. Only the Pico 2 (RP2350) versions of the handhelds are supported.
+
+- **Buttons:** as on a NES controller, B is Button1 and A is Button2; there is no Button3. X is START and Y is SELECT, so Y + X opens the settings menu.
+- **Colors:** the display of the PicoPocket (2 inch) needs its colors inverted, the display of the PicoPocket Royale (2.8 inch) does not. Colors are not inverted by default. If the picture looks like a photographic negative, set **Invert Colors** in the settings menu to ON. The choice is stored in `/lcd.txt` on the SD card and applies to every emulator and to [pico-bootLoader](https://github.com/PicoPlus-devel/pico-bootLoader). The file can also be written on a computer: the line `INVERT=1` inverts the colors, `INVERT=0` does not.
+- The picture fills the display, as on the [Fruit Jam Touch Deck](#fruit-jam-touch-deck).
+- **Sound:** through the speaker, and on the PicoPocket Royale also through the headphone jack, at a fixed level. There is no volume setting.
+- **No PSRAM:** the selected game is written to flash before it starts.
+
+Support for these handhelds was contributed by Gavin Knight ([DynaMight1124](https://github.com/DynaMight1124)).
 
 ***
 
@@ -279,6 +309,8 @@ Behaviour depends on where controllers are connected on your board.
 | Controllers on the console's own USB port | That port is the one connected to the computer, so a USB controller cannot be used while the card is mounted. Press Button1 on a controller in the NES controller port, or eject the drive on the computer. The console restarts afterwards. |
 | RP2040 boards | As above, and the screen is switched off for as long as the card is mounted. These boards cannot drive the video output while the computer is reading the card. The menu explains this first and lets you go back without mounting anything. |
 
+On the Fruit Jam with the [Touch Deck](#fruit-jam-touch-deck) (HW_CONFIG 19), the USB-C port is also the serial port for log messages. Entering and leaving USB drive mode disconnects and reconnects the port for about a second, as the drive is added to it and removed again.
+
 > [!CAUTION]
 > Eject the drive on the computer rather than pressing Button1. Ejecting makes the computer write out anything it still had cached, and the console leaves USB drive mode on its own once it has. Pressing Button1 while the computer still has the drive open can leave files on the card incomplete.
 
@@ -287,11 +319,11 @@ Behaviour depends on where controllers are connected on your board.
 Gamepad:
 
 - **SELECT + START**: open the settings menu — quit back to the SD card menu, or adjust settings and resume.
-- **SELECT + UP / SELECT + DOWN**: switch screen modes
+- **SELECT + UP / SELECT + DOWN**: switch screen modes. No effect on the [Fruit Jam Touch Deck](#fruit-jam-touch-deck).
 - **START + Button2**: toggle framerate display
 - **Pimoroni Pico DV Demo Base only** — SELECT + LEFT: switch audio output to the speakers on the line-out jack.
 - **Fruit Jam only**:
-  - SELECT + UP: toggle scanlines
+  - SELECT + UP: toggle scanlines. Not with the Touch Deck, which has no scanlines.
   - Pushbutton 2 (on board) or SELECT + RIGHT: toggle VU meter on/off
   - START + LEFT/RIGHT: adjust volume of the built-in speaker and external audio jack
 
@@ -382,6 +414,7 @@ Options:
      15: Olimex RP2040-PICO-PC with a Pico 2 (RP2350 only)
      17: Pico Computer 3 (PC3): HSTX video, I2S audio, USB hub (RP2350 only)
      18: Waveshare RP2350-PiZero on a PCB designed by Liu Szuping: HSTX video, I2S audio, BlueRetro - PIO USB enabled, -u implied.
+     19: Adafruit Fruit Jam with the Fruit Jam Touch Deck 2.8" (ILI9341 LCD). Console over USB - PIO USB enabled, -u implied.
 ```
 
 When using Visual Studio Code, choose the Release or the RelWithDebInfo build variant.

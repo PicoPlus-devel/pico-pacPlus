@@ -8,6 +8,7 @@
 #include "ff.h"
 #include "tusb.h"
 #include "gamepad.h"
+#include "gpio_gamepad.h"
 #include "menu.h"
 #include "nespad.h"
 #include "wiipad.h"
@@ -77,7 +78,7 @@ const int8_t g_settings_visibility_o2em[MOPT_COUNT] = {
     [MOPT_FONT_COLOR]              = 1,                    // Font Color
     [MOPT_FONT_BACK_COLOR]         = 1,                    // Font Back Color
     [MOPT_FRUITJAM_VUMETER]        = ENABLE_VU_METER,      // VU Meter
-    [MOPT_FRUITJAM_VOLUME_CONTROL] = (HW_CONFIG == 8),     // Fruit Jam Volume Control
+    [MOPT_FRUITJAM_VOLUME_CONTROL] = (HW_CONFIG == 8 || HW_CONFIG == 19), // Fruit Jam Volume Control
     [MOPT_DMG_PALETTE]             = 0,                    // DMG Palette (NES emulator does not use GameBoy palettes)
     [MOPT_BORDER_MODE]             = 0,                    // Border Mode (Super Gameboy style borders not applicable for NES)
     [MOPT_RAPID_FIRE_ON_A]         = 0,                    // Rapid Fire on A
@@ -355,7 +356,7 @@ extern "C" void __not_in_flash_func(o2em_render_frame)(Byte *vscreen, Byte *col,
     {
         for (int y = 0; y < vis_h; y++)
         {
-            WORD *dst = &Frens::framebuffer[y * 320];
+            WORD *dst = Frens::Video::fbLine(y);
             Byte *src = vscreen + y * src_stride;
 #if PICO_RP2350
             for (int x = 0; x < vis_w; x++)
@@ -400,7 +401,7 @@ extern "C" void __not_in_flash_func(o2em_render_frame)(Byte *vscreen, Byte *col,
             char fpsString[2] = { (char)('0' + (fps / 10)), (char)('0' + (fps % 10)) };
             for (int y = 8; y < 16; y++)
             {
-                WORD *fpsBuffer = &Frens::framebuffer[y * 320 + 4];
+                WORD *fpsBuffer = Frens::Video::fbLine(y) + 4;
                 int rowInChar = y - 8;
                 for (int i = 0; i < 2; i++)
                 {
@@ -684,17 +685,18 @@ extern "C" void o2em_poll_input()
     for (int i = 0; i < 2; ++i)
     {
         auto &gp = io::getCurrentGamePadState(i);
+        const auto buttons = gp.buttons | (i == 0 ? io::readGpioGamePad() : 0);
         if (i == 0)
             usbConnected = gp.isConnected();
 
-        int v = (gp.buttons & io::GamePadState::Button::LEFT ? LEFT : 0) |
-                (gp.buttons & io::GamePadState::Button::RIGHT ? RIGHT : 0) |
-                (gp.buttons & io::GamePadState::Button::UP ? UP : 0) |
-                (gp.buttons & io::GamePadState::Button::DOWN ? DOWN : 0) |
-                (gp.buttons & io::GamePadState::Button::A ? A : 0) |
-                (gp.buttons & io::GamePadState::Button::B ? B : 0) |
-                (gp.buttons & io::GamePadState::Button::SELECT ? SELECT : 0) |
-                (gp.buttons & io::GamePadState::Button::START ? START : 0) |
+        int v = (buttons & io::GamePadState::Button::LEFT ? LEFT : 0) |
+                (buttons & io::GamePadState::Button::RIGHT ? RIGHT : 0) |
+                (buttons & io::GamePadState::Button::UP ? UP : 0) |
+                (buttons & io::GamePadState::Button::DOWN ? DOWN : 0) |
+                (buttons & io::GamePadState::Button::A ? A : 0) |
+                (buttons & io::GamePadState::Button::B ? B : 0) |
+                (buttons & io::GamePadState::Button::SELECT ? SELECT : 0) |
+                (buttons & io::GamePadState::Button::START ? START : 0) |
                 0;
 #if NES_PIN_CLK != -1
         if (usbConnected)
@@ -745,14 +747,14 @@ extern "C" void o2em_poll_input()
                     settings.flags.displayFrameRate = !settings.flags.displayFrameRate;
                 else if (pushed & LEFT)
                 {
-#if HW_CONFIG == 8
+#if HW_CONFIG == 8 || HW_CONFIG == 19
                     settings.fruitjamVolumeLevel = std::max((int8_t)-63, (int8_t)(settings.fruitjamVolumeLevel - 1));
                     EXT_AUDIO_SETVOLUME(settings.fruitjamVolumeLevel);
 #endif
                 }
                 else if (pushed & RIGHT)
                 {
-#if HW_CONFIG == 8
+#if HW_CONFIG == 8 || HW_CONFIG == 19
                     settings.fruitjamVolumeLevel = std::min((int8_t)23, (int8_t)(settings.fruitjamVolumeLevel + 1));
                     EXT_AUDIO_SETVOLUME(settings.fruitjamVolumeLevel);
 #endif
@@ -773,9 +775,11 @@ extern "C" void o2em_poll_input()
                 {
 #if EXT_AUDIO_IS_ENABLED && !HSTX
                     settings.flags.useExtAudio = !settings.flags.useExtAudio;
-#else
+#elif !FRENS_LCD
                     settings.flags.useExtAudio = 0;
 #endif
+                    // On the LCD (FRENS_LCD) sound always goes to the DAC: there is no HDMI
+                    // audio to switch to.
                 }
 #if ENABLE_VU_METER
                 else if (pushed & RIGHT)
@@ -821,12 +825,7 @@ static void processPerFrame()
 #if NES_PIN_CLK != -1
     nespad_read_start();
 #endif
-    auto count =
-#if !HSTX
-        dvi_->getFrameCounter();
-#else
-        hstx_getframecounter();
-#endif
+    auto count = Frens::Video::frameCount();
     long onOff = (count / 60) & 1;
     Frens::blinkLed(onOff);
 #if NES_PIN_CLK != -1
@@ -889,7 +888,7 @@ int main()
     printf("Build date: %s\n", __DATE__);
     printf("Build time: %s\n", __TIME__);
     printf("CPU freq: %d kHz\n", clock_get_hz(clk_sys) / 1000);
-#if HSTX
+#if FRENS_HDMI
     printf("HSTX freq: %d\n", clock_get_hz(clk_hstx) / 1000);
 #endif
     printf("Stack size: %d bytes\n", PICO_STACK_SIZE);

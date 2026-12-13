@@ -4,13 +4,9 @@
 #include "types.h"
 #include "pico/stdlib.h"
 
-#ifndef HSTX
-#if GPIOHSTXD0 && GPIOHSTXD1 && GPIOHSTXD2 && GPIOHSTXCK && PICO_RP2350
-#define HSTX 1
-#else
-#define HSTX 0
-#endif
-#endif
+/* HSTX: the RP2350 RGB555 framebuffer (HSTX video pins, or the SPI LCD of
+ * HW_CONFIG 19), as pico_shared defines it. Without it the palette is RGB444. */
+#include "frens_display.h"
 
 /* Hot-path attribute. Placing the most frequently-executed emulator
  * code (CPU emulation, scanline drawing, VBL handlers) in SRAM rather
