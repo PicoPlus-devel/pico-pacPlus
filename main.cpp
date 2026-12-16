@@ -78,7 +78,7 @@ const int8_t g_settings_visibility_o2em[MOPT_COUNT] = {
     [MOPT_FONT_COLOR]              = 1,                    // Font Color
     [MOPT_FONT_BACK_COLOR]         = 1,                    // Font Back Color
     [MOPT_FRUITJAM_VUMETER]        = ENABLE_VU_METER,      // VU Meter
-    [MOPT_FRUITJAM_VOLUME_CONTROL] = (HW_CONFIG == 8 || HW_CONFIG == 19), // Fruit Jam Volume Control
+    [MOPT_VOLUME_CONTROL]          = FRENS_VOLUME_CONTROL, // Volume (DAC or PWM output)
     [MOPT_DMG_PALETTE]             = 0,                    // DMG Palette (NES emulator does not use GameBoy palettes)
     [MOPT_BORDER_MODE]             = 0,                    // Border Mode (Super Gameboy style borders not applicable for NES)
     [MOPT_RAPID_FIRE_ON_A]         = 0,                    // Rapid Fire on A
@@ -747,16 +747,16 @@ extern "C" void o2em_poll_input()
                     settings.flags.displayFrameRate = !settings.flags.displayFrameRate;
                 else if (pushed & LEFT)
                 {
-#if HW_CONFIG == 8 || HW_CONFIG == 19
-                    settings.fruitjamVolumeLevel = std::max((int8_t)-63, (int8_t)(settings.fruitjamVolumeLevel - 1));
-                    EXT_AUDIO_SETVOLUME(settings.fruitjamVolumeLevel);
+#if FRENS_VOLUME_CONTROL
+                    settings.volumeLevel = std::max((int8_t)FRENS_VOLUME_MIN, (int8_t)(settings.volumeLevel - 1));
+                    Frens::setVolume(settings.volumeLevel);
 #endif
                 }
                 else if (pushed & RIGHT)
                 {
-#if HW_CONFIG == 8 || HW_CONFIG == 19
-                    settings.fruitjamVolumeLevel = std::min((int8_t)23, (int8_t)(settings.fruitjamVolumeLevel + 1));
-                    EXT_AUDIO_SETVOLUME(settings.fruitjamVolumeLevel);
+#if FRENS_VOLUME_CONTROL
+                    settings.volumeLevel = std::min((int8_t)FRENS_VOLUME_MAX, (int8_t)(settings.volumeLevel + 1));
+                    Frens::setVolume(settings.volumeLevel);
 #endif
                 }
             }
@@ -914,7 +914,7 @@ int main()
         }
 
         *ErrorMessage = 0;
-        EXT_AUDIO_SETVOLUME(settings.fruitjamVolumeLevel);
+        Frens::setVolume(settings.volumeLevel);
 
         free_rom_table();
         init_app_data();
