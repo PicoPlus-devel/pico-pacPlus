@@ -183,7 +183,7 @@ The [PicoPocket](https://github.com/Megazoids-Hut/PicoPocket) and the [PicoPocke
 - **Buttons:** as on a NES controller, B is Button1 and A is Button2; there is no Button3. X is START and Y is SELECT, so Y + X opens the settings menu.
 - **Colors:** the display of the PicoPocket (2 inch) needs its colors inverted, the display of the PicoPocket Royale (2.8 inch) does not. Colors are not inverted by default. If the picture looks like a photographic negative, set **Invert Colors** in the settings menu to ON. The choice is stored in `/lcd.txt` on the SD card and applies to every emulator and to [pico-bootLoader](https://github.com/PicoPlus-devel/pico-bootLoader). The file can also be written on a computer: the line `INVERT=1` inverts the colors, `INVERT=0` does not.
 - The picture fills the display, as on the [Fruit Jam Touch Deck](#fruit-jam-touch-deck).
-- **Sound:** through the speaker, and on the PicoPocket Royale also through the headphone jack, at a fixed level. There is no volume setting.
+- **Sound:** through the speaker, and on the PicoPocket Royale also through the headphone jack. *Volume* in the settings menu, or START + LEFT/RIGHT during a game, sets the level.
 - **No PSRAM:** the selected game is written to flash before it starts.
 
 Support for these handhelds was contributed by Gavin Knight ([DynaMight1124](https://github.com/DynaMight1124)).
@@ -327,10 +327,10 @@ Gamepad:
 - **SELECT + UP / SELECT + DOWN**: switch screen modes. No effect on the [Fruit Jam Touch Deck](#fruit-jam-touch-deck).
 - **START + Button2**: toggle framerate display
 - **Pimoroni Pico DV Demo Base only** — SELECT + LEFT: switch audio output to the speakers on the line-out jack.
+- **Fruit Jam, Olimex RP2040-PICO-PC and PicoPocket** — START + LEFT/RIGHT: adjust the volume of the speaker or audio jack, as *Volume* in the settings menu does.
 - **Fruit Jam only**:
   - SELECT + UP: toggle scanlines. Not with the Touch Deck, which has no scanlines.
   - Pushbutton 2 (on board) or SELECT + RIGHT: toggle VU meter on/off
-  - START + LEFT/RIGHT: adjust volume of the built-in speaker and external audio jack
 
 USB keyboard in-game:
 

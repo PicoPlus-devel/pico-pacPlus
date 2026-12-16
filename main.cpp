@@ -78,7 +78,7 @@ const int8_t g_settings_visibility_o2em[MOPT_COUNT] = {
     [MOPT_FONT_COLOR]              = 1,                    // Font Color
     [MOPT_FONT_BACK_COLOR]         = 1,                    // Font Back Color
     [MOPT_FRUITJAM_VUMETER]        = ENABLE_VU_METER,      // VU Meter
-    [MOPT_FRUITJAM_VOLUME_CONTROL] = (HW_CONFIG == 8 || HW_CONFIG == 19), // Fruit Jam Volume Control
+    [MOPT_VOLUME_CONTROL]          = FRENS_VOLUME_CONTROL, // Volume (DAC or PWM output)
     [MOPT_DMG_PALETTE]             = 0,                    // DMG Palette (NES emulator does not use GameBoy palettes)
     [MOPT_BORDER_MODE]             = 0,                    // Border Mode (Super Gameboy style borders not applicable for NES)
     [MOPT_RAPID_FIRE_ON_A]         = 0,                    // Rapid Fire on A
@@ -256,15 +256,24 @@ static __attribute__((noinline)) void draw_fps_overlay(uint16_t *dst, int line, 
     }
 }
 
+// On the RP2040 LCD (FRENS_LCD_LINES) the line engine calls it on core1 for each row it sends,
+// with a 320-pixel dst (lcd_lines_set_fill).
+#if FRENS_LCD_LINES
+#define PAC_FILL_WIDTH LCD_LINES_WIDTH
+#else
+#define PAC_FILL_WIDTH 640
+#endif
 static void __not_in_flash_func(pac_fill_dvi_line)(int line, uint16_t *dst)
 {
+#if !FRENS_LCD_LINES
     if (line == 0)
         g_ls_pass_count++;          // signal start of a new DVI read pass
+#endif
     Byte *vs = (Byte *)g_ls_vscreen;
     const unsigned short *pal = (const unsigned short *)g_ls_palette;
     if (!vs || !pal)
     {
-        memset(dst, 0, 640 * sizeof(uint16_t));
+        memset(dst, 0, PAC_FILL_WIDTH * sizeof(uint16_t));
         return;
     }
     Byte *src = vs + line * g_ls_stride;
@@ -280,13 +289,57 @@ static void __not_in_flash_func(pac_fill_dvi_line)(int line, uint16_t *dst)
         dst[x + 1] = pal[(pix >> 4) & 0x0f];
     }
 #endif
+#if !FRENS_LCD_LINES
     memset(dst + 320, 0, (640 - 320) * sizeof(uint16_t)); // black right margin
+#endif
 
     // FPS overlay (line-stream path): o2em_render_frame no longer touches line
     // buffers, so draw the digits here. Bulk drawing is in the flash-resident
     // helper to keep this SRAM callback small.
     if (settings.flags.displayFrameRate && line >= 8 && line < 16)
         draw_fps_overlay(dst, line, pal);
+}
+
+#if FRENS_LCD_LINES
+// The read passes to pace the emulation to: the engine's 60 Hz frame ticks, less those that
+// passed while a menu had the screen. On DVI the pass counter stops then; counting on through a
+// menu would leave the game that many frames behind, and it would run unpaced to catch up.
+static uint32_t lsPausedTicks = 0;
+static uint32_t lsSuspendedAt = 0;
+static bool lsSuspended = false;
+
+static inline uint32_t passCount()
+{
+    return Frens::Video::frameCount() - lsPausedTicks;
+}
+
+// The LCD's line engine: the same hand-over through its pull mode. Core1 stops within a row.
+static void suspendLineStream()
+{
+    lcd_lines_set_fill(nullptr);
+    absolute_time_t deadline = make_timeout_time_ms(100);
+    while (lcd_lines_fill_active() && !time_reached(deadline))
+        tight_loop_contents();
+    if (!lsSuspended)
+    {
+        lsSuspendedAt = Frens::Video::frameCount();
+        lsSuspended = true;
+    }
+}
+
+static void resumeLineStream()
+{
+    if (lsSuspended)
+    {
+        lsPausedTicks += Frens::Video::frameCount() - lsSuspendedAt;
+        lsSuspended = false;
+    }
+    lcd_lines_set_fill(pac_fill_dvi_line);
+}
+#else
+static inline uint32_t passCount()
+{
+    return g_ls_pass_count;
 }
 
 // Switch core1 from line-stream mode back to the default queue model so menu/UI
@@ -314,6 +367,7 @@ static void resumeLineStream()
     memset(b->data(), 0, b->size() * sizeof(WORD));
     dvi_->setLineBuffer(0, b);
 }
+#endif
 #endif
 
 // Convert the emulator's 8-bit indexed vscreen to the active display
@@ -390,9 +444,21 @@ extern "C" void __not_in_flash_func(o2em_render_frame)(Byte *vscreen, Byte *col,
     // pac_fill_dvi_line picks up `fps` directly.
     if (settings.flags.displayFrameRate)
     {
-        uint32_t tick_us = Frens::time_us() - start_tick_us;
-        fps = (1000000 - 1) / tick_us + 1;
-        start_tick_us = Frens::time_us();
+        // 1-second windowed average, as pico-pcePlus does. A per-frame value jitters by one around
+        // 60 where frames are paced by lines rather than by a vsync (the RP2040 LCDs), and on the
+        // Pico-Eval-Board, which shows the even rows of one frame and the odd rows of the next, the
+        // two values then mix into an unreadable digit.
+        static uint32_t fpsFrames = 0;
+        fpsFrames++;
+        const uint32_t elapsed_us = Frens::time_us() - start_tick_us;
+        if (elapsed_us >= 1000000)
+        {
+            fps = (uint32_t)((fpsFrames * 1000000ull + elapsed_us / 2) / elapsed_us);
+            if (fps > 99)
+                fps = 99; // two digits
+            fpsFrames = 0;
+            start_tick_us = Frens::time_us();
+        }
 #if !HSTX && FRAMEBUFFERISPOSSIBLE
         if (Frens::isFrameBufferUsed())
         {
@@ -487,7 +553,24 @@ extern "C" void o2em_sound_output(unsigned char *buffer, int len)
     int target_samples = 735;
     float step = (float)len / (float)target_samples;
 
-#if !HSTX
+#if FRENS_LCD_LINES
+    // The RP2040 LCD: the board's DAC (as External Audio does), or its PWM output (with the gain
+    // the Touch Deck's PWM output gets); the engine drops a sample when the output is full.
+    for (int i = 0; i < target_samples; i++)
+    {
+        int idx = (int)(i * step);
+        if (idx >= len) idx = len - 1;
+        int sample = ((int)buffer[idx] - 128) << 8;
+#if !USE_I2S_AUDIO
+        sample = apply_dvi_gain_i32(sample);
+#endif
+        lcd_lines_audio_push(sample, sample);
+#if ENABLE_VU_METER
+        if (settings.flags.enableVUMeter)
+            addSampleToVUMeter(sample);
+#endif
+    }
+#elif !HSTX
 #if EXT_AUDIO_IS_ENABLED
     if (settings.flags.useExtAudio)
     {
@@ -747,16 +830,16 @@ extern "C" void o2em_poll_input()
                     settings.flags.displayFrameRate = !settings.flags.displayFrameRate;
                 else if (pushed & LEFT)
                 {
-#if HW_CONFIG == 8 || HW_CONFIG == 19
-                    settings.fruitjamVolumeLevel = std::max((int8_t)-63, (int8_t)(settings.fruitjamVolumeLevel - 1));
-                    EXT_AUDIO_SETVOLUME(settings.fruitjamVolumeLevel);
+#if FRENS_VOLUME_CONTROL
+                    settings.volumeLevel = std::max((int8_t)FRENS_VOLUME_MIN, (int8_t)(settings.volumeLevel - 1));
+                    Frens::setVolume(settings.volumeLevel);
 #endif
                 }
                 else if (pushed & RIGHT)
                 {
-#if HW_CONFIG == 8 || HW_CONFIG == 19
-                    settings.fruitjamVolumeLevel = std::min((int8_t)23, (int8_t)(settings.fruitjamVolumeLevel + 1));
-                    EXT_AUDIO_SETVOLUME(settings.fruitjamVolumeLevel);
+#if FRENS_VOLUME_CONTROL
+                    settings.volumeLevel = std::min((int8_t)FRENS_VOLUME_MAX, (int8_t)(settings.volumeLevel + 1));
+                    Frens::setVolume(settings.volumeLevel);
 #endif
                 }
             }
@@ -773,7 +856,7 @@ extern "C" void o2em_poll_input()
                     scaleMode8_7_ = Frens::screenMode(+1);
                 else if (pushed & LEFT)
                 {
-#if EXT_AUDIO_IS_ENABLED && !HSTX
+#if EXT_AUDIO_IS_ENABLED && !HSTX && !FRENS_LCD
                     settings.flags.useExtAudio = !settings.flags.useExtAudio;
 #elif !FRENS_LCD
                     settings.flags.useExtAudio = 0;
@@ -914,7 +997,7 @@ int main()
         }
 
         *ErrorMessage = 0;
-        EXT_AUDIO_SETVOLUME(settings.fruitjamVolumeLevel);
+        Frens::setVolume(settings.volumeLevel);
 
         free_rom_table();
         init_app_data();
@@ -1072,8 +1155,12 @@ int main()
 #if !HSTX
         if (!Frens::isFrameBufferUsed())
         {
+#if FRENS_LCD_LINES
+            lcd_lines_set_margins(0, 0); // all 240 rows, as on DVI
+#else
             dvi_->getBlankSettings().top = 0;
             dvi_->getBlankSettings().bottom = 0;
+#endif
 
             // Decoupled line-streaming: hand the display to core1, which reads
             // vscreen directly via pac_fill_dvi_line and feeds the DMA
@@ -1109,7 +1196,7 @@ int main()
         // already complete -> adding N=2 on top gave N+2 = 4 passes per
         // iteration (20Hz instead of 30Hz for Pick Axe Pete).
 #if !HSTX
-        uint32_t target_pass = g_ls_pass_count;
+        uint32_t target_pass = passCount();
 #endif
 
         // Emulation loop
@@ -1133,7 +1220,7 @@ int main()
             if (!Frens::isFrameBufferUsed() && !key_done)
             {
                 target_pass += (uint32_t)dvi_frames_per_emu;
-                while ((int32_t)(target_pass - g_ls_pass_count) > 0)
+                while ((int32_t)(target_pass - passCount()) > 0)
                     tight_loop_contents();
             }
 #endif

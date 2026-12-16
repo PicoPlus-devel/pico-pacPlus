@@ -21,7 +21,7 @@ fi
 # 	exit 1
 # fi
 # build for Pico
-HWCONFIGS="1 2 3 4 6 10 12"
+HWCONFIGS="1 2 3 4 6 10 12 20 21"
 for HWCONFIG in $HWCONFIGS
 do	
 	./bld.sh -c $HWCONFIG || exit 1
