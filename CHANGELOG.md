@@ -1,5 +1,7 @@
 # CHANGELOG
 
+**v0.8** adds support for the Adafruit Fruit Jam Touch Deck and the PicoPocket handhelds, extends the volume setting to more boards, lets USB controllers recover by themselves when they briefly stop responding, and fixes a picture that could freeze on boards with a Raspberry Pi Pico (RP2040).
+
 **pico-pacPlus** is a Magnavox Odyssey² / Philips VideoPac (G7000) emulator for RP2040 and RP2350 boards. Cartridge dumps are loaded straight from an SD card, video and audio go out over HDMI or DVI, and USB, directly wired NES/SNES and Wii Classic controllers all work — as does a USB keyboard, which many Odyssey² titles need. Besides HDMI, LCD screens are supported, starting with the Fruit Jam Touch Deck and the PicoPocket handhelds.
 
 Release notes are below, newest first. [Binaries for every board configuration are at the end of this page](#downloads___).
