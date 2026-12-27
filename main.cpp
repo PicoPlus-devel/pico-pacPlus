@@ -124,7 +124,8 @@ static inline int16_t apply_dvi_gain_i32(int x)
 }
 
 #define O2EM_COMBINED_MAGIC 0x4F32454DUL
-#define O2EM_COMBINED_FILE "/o2em_combined.bin"
+// Its name is on the progress screen of the second flash pass, see below
+#define O2EM_COMBINED_FILE "/Game with BIOS (step 2 of 2).bin"
 
 struct O2emCombinedHeader {
     uint32_t magic;

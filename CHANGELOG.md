@@ -1,6 +1,6 @@
 # CHANGELOG
 
-**v0.8** adds support for the Adafruit Fruit Jam Touch Deck and the PicoPocket handhelds, extends the volume setting to more boards, lets USB controllers recover by themselves when they briefly stop responding, and fixes a picture that could freeze on boards with a Raspberry Pi Pico (RP2040).
+**v0.9** adds a graphical menu to the RP2350 boards, with the box art and details of the selected game beside the list, settings that open over the running game, three color themes and a splash screen with a tune. The metadata pack now covers more than three times as many games.
 
 **pico-pacPlus** is a Magnavox Odyssey² / Philips VideoPac (G7000) emulator for RP2040 and RP2350 boards. Cartridge dumps are loaded straight from an SD card, video and audio go out over HDMI or DVI, and USB, directly wired NES/SNES and Wii Classic controllers all work — as does a USB keyboard, which many Odyssey² titles need. Besides HDMI, LCD screens are supported, starting with the Fruit Jam Touch Deck and the PicoPocket handhelds.
 
@@ -22,6 +22,33 @@ Release notes are below, newest first. [Binaries for every board configuration a
 > Upgrading from an earlier version only means flashing the new `.uf2`. When updating to v0.6 the settings return to their defaults once; after that your screen mode, colours and other preferences carry over again.
 
 
+# v0.9
+
+## What's new
+
+Boards with an RP2350 (such as the Raspberry Pi Pico 2) have a new, graphical menu. The buttons work as before. Boards with an RP2040 keep the text menu.
+
+- **Game list.** The box art, genre, year, developer and number of players of the selected game are shown beside the list. This needs the [metadata pack](https://github.com/PicoPlus-devel/pico-pacPlus/releases/latest/download/O2EMetadata.zip) on the SD card; without it, a QR code leads to the download. With *Box art in list* turned off in the settings menu, the list uses the full width of the screen.
+- **Game information.** START shows the box art with the full description, which can now be scrolled.
+- **Settings.** The settings are grouped, with switches and sliders. During a game they open over the game, which remains visible behind them. The recently played games, the controller test, USB drive mode, messages and the progress screen have the same look.
+- **Themes.** Choose Dark, Light or NES grey with Theme in the settings menu. This replaces the two settings for the text and background color; colors chosen before are no longer used.
+- **Splash screen.** A new splash screen, with a short 8-bit tune. *Startup tune* in the settings menu turns it off.
+- **Button clicks.** The menu can click when a button is pressed. Turn it on with *Button clicks* in the settings menu.
+
+The [metadata pack](https://github.com/PicoPlus-devel/pico-pacPlus/releases/latest/download/O2EMetadata.zip) now has box art and a description for 164 games and versions, instead of 49. To get them, download the pack again and copy it over the old one on the SD card. This also works with the RP2040 boards.
+
+The settings menu also has a new option *Reboot*, on all boards. *System info*, in the graphical menu, shows the version, the board configuration, the available space on the SD card, in flash memory and in PSRAM, and a QR code with the link to GitHub.
+
+See [Graphical menu](https://github.com/PicoPlus-devel/pico-pacPlus/blob/main/README.md#graphical-menu-rp2350).
+
+## Fixes
+
+- **RP2350 boards without PSRAM, such as a Raspberry Pi Pico 2, on HDMI:** games crashed after they were written to flash memory. This fault was introduced with the progress bar.
+- **Quit game and Reset game** in the settings menu no longer react to LEFT and RIGHT, only to the play button. This applies to all boards.
+- The message for a game that does not fit in flash memory showed wrong numbers.
+- PicoPocket: the speaker no longer pops when sound starts and stops.
+- RP2040: on the game information screen, the text beside the box art lines up with the text below it, and a description that is too long ends with "...".
+
 # v0.8
 
 ## What's new
@@ -35,24 +62,6 @@ Release notes are below, newest first. [Binaries for every board configuration a
 ## Fixes
 
 - **Boards with a Raspberry Pi Pico (RP2040):** a fault in the video output could make the picture freeze. It was found in the Game Boy emulator, which uses the same video code.
-
-# v0.7
-
-## What's new
-
-- **Pico Computer 3.** The emulator now runs on the [Pico Computer 3](https://github.com/UKTailwind/Pico-Computer-3): HDMI, sound through HDMI or the audio jack, USB controllers and a USB keyboard, PSRAM, and NES or SNES controllers and a Wii Classic controller on the I/O header. The pin assignment may still change. See [Pico Computer 3](https://github.com/PicoPlus-devel/pico-infonesPlus#pico-computer-3) in the pico-infonesPlus readme. Thanks to javavi.
-- **PCB for the Waveshare RP2350-PiZero.** The emulator now runs on a PCB for the Waveshare RP2350-PiZero, designed by szuping: HDMI, sound through HDMI or the audio jack, a USB controller on the PIO-USB port, NES and SNES controller ports, and a socket for an ESP32 module that connects Bluetooth controllers through [BlueRetro](https://github.com/darthcloud/blueretro). The PCB design is not yet available. See [PCB with Waveshare RP2350-PiZero](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-waveshare-rp2350-pizero) in the pico-infonesPlus readme.
-
-## Changes
-
-- **NES and SNES controllers on the controller ports are now read with the same timing as a real console**, on all boards. Thanks to javavi.
-- Under pico-bootLoader, the settings menu entry that goes back to the bootloader is now called **Return to boot loader**.
-- **Pico Computer 3** (updated 15 November 2026): the NES and SNES controllers on the I/O header moved to other pins. See [Pico Computer 3](https://github.com/PicoPlus-devel/pico-infonesPlus#pico-computer-3) in the pico-infonesPlus readme for the new pins, and download `picoPacPlus_PicoComputer3_arm.uf2` again.
-
-## Fixes
-
-- **The picture no longer drops out in DVI mode.** On boards with HSTX video, with *Display Mode* set to DVI, the picture could randomly drop out.
-- **No more flickering lines in DVI mode.** On boards with HSTX video, with *Display Mode* set to DVI, now and then a single line was shown shifted to the right for one frame.
 
 # previous changes
 

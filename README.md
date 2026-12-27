@@ -208,13 +208,15 @@ The emulator requires the Odyssey 2 BIOS to run. The BIOS is not distributed wit
 
 The emulator can display box art and a short text description for each ROM when a metadata pack is present on the SD card. With the pack installed, pressing **START** on a ROM in the file browser displays its metadata; the screensaver also shows random box art.
 
-A metadata pack can be downloaded from the [releases page](https://github.com/PicoPlus-devel/pico-pacPlus/releases) and extracted to the root of the SD card. It is installed under:
+A metadata pack can be downloaded from the [releases page](https://github.com/PicoPlus-devel/pico-pacPlus/releases) and extracted to the root of the SD card. It has box art and a description for all 164 games and versions in the No-Intro lists of the Odyssey 2 and the Videopac+. It is installed under:
 
 ```
 /metadata/O2E/
 ├── images/   (box art, named by ROM CRC32)
 └── descr/    (text descriptions, named by ROM CRC32)
 ```
+
+On RP2350 boards the box art and details are also shown beside the list of games. The menu keeps the checksums of the games it has read in `/Metadata/O2E/romcrc.dat` (64.5 KB), so a game is read only once. The file can be deleted at any time; it is then created again.
 
 <img width="1920" height="1080" alt="Screenshot 2026-07-02 16-31-19" src="https://github.com/user-attachments/assets/4885c1a3-555f-4ee8-a8cb-1d2a3a4c935f" />
 
@@ -256,9 +258,13 @@ Gamepad:
 - **Button1**: back to parent folder
 - **Button3**: open the [recently played list](#recently-played-games)
 - **START**: show [metadata](#metadata) and box art (when available)
-- **SELECT**: open the settings menu (screen mode, scanlines, framerate display, menu colors, the overscan fix for the menus, [USB drive mode](#usb-drive-mode), board-specific settings)
+- **SELECT**: open the settings menu (screen mode, scanlines, framerate display, the colors of the menu, the overscan fix for the menus, [USB drive mode](#usb-drive-mode), board-specific settings)
 
-**Overscan fix in menu** is meant for TVs that cut off the edges of the picture: **Rows** leaves the top and bottom text rows of the menus blank, **Rows & columns** also leaves the first and last columns blank. The effect is shown while the setting is changed, and it applies to the menus only, not to the game picture. The color palette is shown only while one of the two menu color entries is selected, which leaves room for more entries on one page. In the settings menu, press SELECT on any setting to jump straight to the SAVE/CANCEL/DEFAULT row. Changes are only applied when **SAVE** is selected.
+**Overscan fix in menu** is meant for TVs that cut off the edges of the picture: **Rows** leaves the top and bottom text rows of the menus blank, **Rows & columns** also leaves the first and last columns blank. The effect is shown while the setting is changed, and it applies to the menus only, not to the game picture. On RP2040 boards the color palette is shown only while one of the two menu color entries is selected, which leaves room for more entries on one page. In the settings menu, press SELECT on any setting to jump straight to the SAVE/CANCEL/DEFAULT row. Changes are only applied when **SAVE** is selected.
+
+**Reboot** in the settings menu restarts the board. During a game the button must be pressed twice, because progress that has not been saved is lost. The entry is not present when running under pico-bootLoader, where **Return to boot loader** does the same.
+
+**System info** in the settings menu, on RP2350 boards with the graphical menu, shows the version, the board the program was built for (its name and `HW_CONFIG` number), a QR code that links to this repository, and the available space and size of the SD card, the flash memory and, when it is fitted, PSRAM. The available flash memory is the room for a game, whether or not a game is stored there.
 
 USB keyboard:
 
@@ -268,6 +274,18 @@ USB keyboard:
 - **C**: open the [recently played list](#recently-played-games)
 - **S**: show [metadata](#metadata) and box art (when available)
 - **A**: SELECT
+
+### Graphical menu (RP2350)
+
+![The graphical menu: list of games, game information, settings during a game and splash screen](assets/screenshots/menu.png)
+
+On RP2350 boards the menu is graphical. RP2040 boards have a text menu with the same functions and the same buttons.
+
+- The list shows the box art and details of the selected game. This requires the [metadata pack](#metadata); without it a QR code with the download link of the pack is shown. With **Box art in list** in the settings menu turned off, the list uses the full width of the screen; START still shows the game information.
+- The settings, the screens opened from them and messages open in a panel. During a game, the game remains visible around and through the panel.
+- The colors are selected with **Theme** in the settings menu: *Dark*, *Light* or *NES grey*. RP2040 boards have *Menu Font Color* and *Menu Font Back Color* instead.
+- A short tune is played with the splash screen. On HDMI and DVI it starts 4 seconds after the video signal, because a monitor needs a few seconds before it shows a picture. Any button closes the splash screen and ends the tune. The tune can be turned off with **Startup tune** in the settings menu.
+- With **Button clicks** in the settings menu, a short click is heard when a button is pressed in the menu. It is off by default.
 
 ### Recently played games
 
@@ -477,11 +495,12 @@ When using Visual Studio Code, choose the Release or the RelWithDebInfo build va
 
 - PCB design by [John Edgar Park](https://twitter.com/johnedgarpark).
 - Additional PCB design and 3D-printable case by [Gavin Knight (DynaMight1124)](https://github.com/DynaMight1124).
-- Metadata box art sourced from [odyssey2.info](https://odyssey2.info).
+- Metadata box art sourced from [odyssey2.info](https://odyssey2.info), and since v0.9 also from [libretro-thumbnails](https://github.com/libretro-thumbnails). The names and checksums of the games come from [No-Intro](https://no-intro.org/) by way of [libretro-database](https://github.com/libretro/libretro-database). The descriptions added in v0.9 were written with the assistance of AI, with [IGDB](https://www.igdb.com/) as the main source of the facts.
+- The games were added to the metadata pack with `tools/mkmetadata.py`. A description is at the top of that file.
 - Olimex RP2040-PICO-PC support, including sound through its audio jack, by [DnCraptor](https://github.com/DnCraptor).
 - Pico Computer 3 support by [javavi](https://github.com/javavi).
 - PCB design for the Waveshare RP2350-PiZero by Liu Szuping ([szuping](https://github.com/szuping)).
 
 ### Contributions and assistance
 
-- [Anthropic Claude Opus](https://www.anthropic.com/claude/opus) assisted with the Pico port of the O2EM emulator core and general code optimizations.
+- [Anthropic Claude Opus](https://www.anthropic.com/claude/opus) assisted with the Pico port of the O2EM emulator core, general code optimizations, the graphical menu with the picture and the tune of its splash screen, the tool that extends the metadata pack, and the documentation.
