@@ -477,7 +477,7 @@ When using Visual Studio Code, choose the Release or the RelWithDebInfo build va
 
 - PCB design by [John Edgar Park](https://twitter.com/johnedgarpark).
 - Additional PCB design and 3D-printable case by [Gavin Knight (DynaMight1124)](https://github.com/DynaMight1124).
-- Metadata box art sourced from [odyssey2.info](https://odyssey2.info).
+- Metadata box art sourced from [odyssey2.info](https://odyssey2.info), and since v0.8.1 also from [libretro-thumbnails](https://github.com/libretro-thumbnails). The names and checksums of the games come from [No-Intro](https://no-intro.org/) by way of [libretro-database](https://github.com/libretro/libretro-database). The descriptions added in v0.8.1 were written with the assistance of AI, with [IGDB](https://www.igdb.com/) as the main source of the facts.
 - Olimex RP2040-PICO-PC support, including sound through its audio jack, by [DnCraptor](https://github.com/DnCraptor).
 - Pico Computer 3 support by [javavi](https://github.com/javavi).
 - PCB design for the Waveshare RP2350-PiZero by Liu Szuping ([szuping](https://github.com/szuping)).
