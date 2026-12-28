@@ -959,6 +959,95 @@ static void processPerFrame()
     }
 }
 
+// The large variables of loadBiosAndCart(): on the heap, as the stack is 4 KB and FatFs needs its part.
+struct LoadBuffers
+{
+    char bios_path[MAXC];
+    FILINFO fno;
+    FIL file;
+};
+
+static bool loadBiosAndCart(const char *selectedRom, LoadBuffers *b)
+{
+    init_rom_table();
+
+    if (search_for_bios(app_data.biosdir, b->bios_path, 0) != O2EM_SUCCESS)
+    {
+        strcpy(ErrorMessage, "No BIOS found in /bios/");
+        return false;
+    }
+
+    if (load_bios(b->bios_path, (unsigned char **)rom_table, &app_data) != O2EM_SUCCESS)
+    {
+        strcpy(ErrorMessage, "Error loading BIOS");
+        return false;
+    }
+
+    if (f_stat(selectedRom, &b->fno) != FR_OK)
+    {
+        strcpy(ErrorMessage, "Cannot stat ROM file");
+        return false;
+    }
+    ROM_FILE_SIZE = b->fno.fsize;
+
+    const unsigned char *romData =
+        reinterpret_cast<const unsigned char *>(ROM_FILE_ADDR);
+    if (load_cart_from_memory(romData, (long)ROM_FILE_SIZE, &app_data) != O2EM_SUCCESS)
+    {
+        strcpy(ErrorMessage, "Error loading ROM");
+        return false;
+    }
+
+    printf("BIOS: %s, VPP: %d, Euro: %d, Banks: %d\n",
+           b->bios_path, app_data.vpp, app_data.euro, app_data.bank);
+
+    if (!Frens::isPsramEnabled() && !app_data.megaxrom) {
+        O2emCombinedHeader hdr;
+        hdr.magic = O2EM_COMBINED_MAGIC;
+        hdr.crc = app_data.crc;
+        hdr.rom_file_size = ROM_FILE_SIZE;
+        hdr.bank = app_data.bank;
+        hdr.three_k = app_data.three_k;
+        hdr.exrom = app_data.exrom;
+        hdr.openb = app_data.openb;
+        hdr.megaxrom = app_data.megaxrom;
+        hdr.need_bios = app_data.need_bios;
+        hdr.vpp = app_data.vpp;
+        hdr.bios = app_data.bios;
+
+        FIL *fil = &b->file;
+        UINT bw;
+        if (f_open(fil, O2EM_COMBINED_FILE,
+                   FA_WRITE | FA_CREATE_ALWAYS) == FR_OK) {
+            f_write(fil, &hdr, sizeof(hdr), &bw);
+            f_write(fil, rom_table, 8 * 4096, &bw);
+            f_close(fil);
+
+            if (f_open(fil, ROMINFOFILE,
+                       FA_WRITE | FA_CREATE_ALWAYS) == FR_OK) {
+                const char *p = O2EM_COMBINED_FILE;
+                while (*p) f_putc(*p++, fil);
+                f_close(fil);
+            }
+
+            free_rom_table();
+            printf("Combined BIOS+ROM written, rebooting to flash...\n");
+            watchdog_enable(1, 1);
+            while (1) tight_loop_contents();
+        }
+    }
+    return true;
+}
+
+// Not inlined: main() stays active below everything else, the file list and the settings included.
+static bool __attribute__((noinline)) loadBiosAndCart(const char *selectedRom)
+{
+    LoadBuffers *b = (LoadBuffers *)Frens::f_malloc(sizeof(LoadBuffers));
+    const bool ok = loadBiosAndCart(selectedRom, b);
+    Frens::f_free(b);
+    return ok;
+}
+
 int main()
 {
     char selectedRom[FF_MAX_LFN];
@@ -1050,85 +1139,11 @@ int main()
             }
         }
 
-        if (!loaded_from_flash) {
-            init_rom_table();
-
-            char bios_path[MAXC];
-            if (search_for_bios(app_data.biosdir, bios_path, 0) != O2EM_SUCCESS)
-            {
-                strcpy(ErrorMessage, "No BIOS found in /bios/");
-                printf("%s\n", ErrorMessage);
-                selectedRom[0] = 0;
-                continue;
-            }
-
-            if (load_bios(bios_path, (unsigned char **)rom_table, &app_data) != O2EM_SUCCESS)
-            {
-                strcpy(ErrorMessage, "Error loading BIOS");
-                printf("%s\n", ErrorMessage);
-                selectedRom[0] = 0;
-                continue;
-            }
-
-            FILINFO fno;
-            if (f_stat(selectedRom, &fno) != FR_OK)
-            {
-                strcpy(ErrorMessage, "Cannot stat ROM file");
-                printf("%s\n", ErrorMessage);
-                selectedRom[0] = 0;
-                continue;
-            }
-            ROM_FILE_SIZE = fno.fsize;
-
-            const unsigned char *romData =
-                reinterpret_cast<const unsigned char *>(ROM_FILE_ADDR);
-            if (load_cart_from_memory(romData, (long)ROM_FILE_SIZE, &app_data) != O2EM_SUCCESS)
-            {
-                strcpy(ErrorMessage, "Error loading ROM");
-                printf("%s\n", ErrorMessage);
-                selectedRom[0] = 0;
-                continue;
-            }
-
-            printf("BIOS: %s, VPP: %d, Euro: %d, Banks: %d\n",
-                   bios_path, app_data.vpp, app_data.euro, app_data.bank);
-
-            if (!Frens::isPsramEnabled() && !app_data.megaxrom) {
-                O2emCombinedHeader hdr;
-                hdr.magic = O2EM_COMBINED_MAGIC;
-                hdr.crc = app_data.crc;
-                hdr.rom_file_size = ROM_FILE_SIZE;
-                hdr.bank = app_data.bank;
-                hdr.three_k = app_data.three_k;
-                hdr.exrom = app_data.exrom;
-                hdr.openb = app_data.openb;
-                hdr.megaxrom = app_data.megaxrom;
-                hdr.need_bios = app_data.need_bios;
-                hdr.vpp = app_data.vpp;
-                hdr.bios = app_data.bios;
-
-                FIL fil;
-                UINT bw;
-                if (f_open(&fil, O2EM_COMBINED_FILE,
-                           FA_WRITE | FA_CREATE_ALWAYS) == FR_OK) {
-                    f_write(&fil, &hdr, sizeof(hdr), &bw);
-                    f_write(&fil, rom_table, 8 * 4096, &bw);
-                    f_close(&fil);
-
-                    FIL info;
-                    if (f_open(&info, ROMINFOFILE,
-                               FA_WRITE | FA_CREATE_ALWAYS) == FR_OK) {
-                        const char *p = O2EM_COMBINED_FILE;
-                        while (*p) f_putc(*p++, &info);
-                        f_close(&info);
-                    }
-
-                    free_rom_table();
-                    printf("Combined BIOS+ROM written, rebooting to flash...\n");
-                    watchdog_enable(1, 1);
-                    while (1) tight_loop_contents();
-                }
-            }
+        if (!loaded_from_flash && !loadBiosAndCart(selectedRom))
+        {
+            printf("%s\n", ErrorMessage);
+            selectedRom[0] = 0;
+            continue;
         }
 
         // Initialize emulator
