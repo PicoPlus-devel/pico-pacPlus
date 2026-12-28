@@ -182,6 +182,11 @@ if(NOT PICO_PLATFORM STREQUAL "rp2040")
     )
 endif()
 
+# HSTX: how full the HDMI sound queue may get, in packets of 4 samples; samples beyond that are
+# dropped. The default of 200 leaves a frame's 735 samples a reserve of 0.7 ms, this one 2.5 ms
+# (Frens::soundFrameSamples()). The queue has 256 entries either way: no memory.
+target_compile_definitions(${projectname} PRIVATE HSTX_AUDIO_DI_HIGH_WATERMARK=240)
+
 if(DEFINED PICO_DEFAULT_UART_TX_PIN)
     message(STATUS "Using PICO_DEFAULT_UART_TX_PIN: ${PICO_DEFAULT_UART_TX_PIN}")
     target_compile_definitions(${projectname} PRIVATE

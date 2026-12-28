@@ -547,6 +547,11 @@ static void __not_in_flash_func(present_hstx_frame)(void)
 }
 #endif
 
+#if HSTX
+static const unsigned char *g_soundFrame = nullptr; // audio.c's buffer, until it is sent
+static int g_soundFrameLen = 0;
+#endif
+
 extern "C" void o2em_sound_output(unsigned char *buffer, int len)
 {
     // 1056 unsigned 8-bit mono samples at 44100Hz -> downsample to ~735 per frame (44100/60)
@@ -612,14 +617,33 @@ extern "C" void o2em_sound_output(unsigned char *buffer, int len)
         }
     }
 #else
-#if EXT_AUDIO_IS_ENABLED
-    bool audioJackConnected = Frens::isHeadPhoneJackConnected();
+    // Sent by sendAudioFrame(), at the same moment of every frame.
+    (void)target_samples;
+    (void)step;
+    g_soundFrame = buffer;
+    g_soundFrameLen = len;
 #endif
-    for (int i = 0; i < target_samples; i++)
+}
+
+#if HSTX
+// The sound of the frame that was just emulated. Called right after the new picture is copied, so
+// that Frens::soundFrameSamples() always sees the output at the same point.
+static void sendAudioFrame(void)
+{
+    const unsigned char *buffer = g_soundFrame;
+    if (!buffer)
+        return; // sent already
+    g_soundFrame = nullptr;
+    const int len = g_soundFrameLen;
+#if EXT_AUDIO_IS_ENABLED
+    const bool toDac = settings.flags.useExtAudio || Frens::isHeadPhoneJackConnected();
+#else
+    const bool toDac = false;
+#endif
+    const int count = Frens::soundFrameSamples(735, toDac);
+    for (int i = 0; i < count; i++)
     {
-        int idx = (int)(i * step);
-        if (idx >= len) idx = len - 1;
-        int sample = ((int)buffer[idx] - 128) << 8;
+        const int sample = ((int)buffer[i * len / count] - 128) << 8;
         int l = sample;
         int r = sample;
 
@@ -629,7 +653,7 @@ extern "C" void o2em_sound_output(unsigned char *buffer, int len)
 #endif
 
 #if EXT_AUDIO_IS_ENABLED
-        if (settings.flags.useExtAudio || audioJackConnected)
+        if (toDac)
         {
             EXT_AUDIO_ENQUEUE_SAMPLE(l, r);
             continue;
@@ -639,8 +663,8 @@ extern "C" void o2em_sound_output(unsigned char *buffer, int len)
         int gr = apply_dvi_gain_i32(r);
         hstx_push_audio_sample(gl, gr);
     }
-#endif
 }
+#endif
 
 // Translate a HID usage code (HID_KEY_*) into an O2 KEY_* index, or -1 if
 // unmapped. Covers the keys the O2 / G7400 keyboard exposes via the
@@ -896,12 +920,13 @@ extern "C" void o2em_poll_input()
 
 static void processPerFrame()
 {
-    Frens::PaceFrames60fps(false);
+    Frens::PaceFrames60fps(false, false, true); // a frame per picture, 60 Hz
 #if HSTX
     // Land the bulk vscreen->framebuffer copy in the ~1.4ms vblank that just
     // started — DMA hasn't begun active scanout yet, so no scanline is read
     // before its new pixels are written. See present_hstx_frame().
     present_hstx_frame();
+    sendAudioFrame();
 #endif
     Frens::pollHeadPhoneJack();
     EXT_AUDIO_POLL_HEADPHONE();
