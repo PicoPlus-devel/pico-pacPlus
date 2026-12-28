@@ -23,6 +23,7 @@ void splashPage(MenuGfx::Splash &page)
         {nullptr, "DynaMight"},
     };
     page.picture = &splashPicture;
+    page.clip = &splashPictureClip;
     page.title = "Pico-PacPlus";
     page.subtitle = "Videopac / Odyssey 2";
     page.credits = credits;
