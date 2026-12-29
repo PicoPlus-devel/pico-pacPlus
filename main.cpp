@@ -958,11 +958,11 @@ static void processPerFrame()
     if (showSettings)
     {
         showSettings = false;
-#if !HSTX
-        // The settings menu renders via the queue model (DrawScreen ->
-        // setLineBuffer); core1 must leave line-stream mode or the menu's feed
-        // stalls and the game freezes. Hand display back to the queue, run the
-        // menu, then resume line-streaming.
+#if FRENS_LCD_LINES
+        // The settings menu renders via the queue model; core1 must leave
+        // line-stream mode or the menu's feed stalls and the game freezes. With
+        // PicoDVI the menu takes the display over from the game by itself, and
+        // gives it back (menuShow() in pico_shared): the picture stays.
         suspendLineStream();
 #endif
         int rval = showSettingsMenu(true);
@@ -977,7 +977,7 @@ static void processPerFrame()
             init_vpp();
             clearscr();
         }
-#if !HSTX
+#if FRENS_LCD_LINES
         if (!key_done)          // if exiting the game, the loop teardown handles core1
             resumeLineStream();
 #endif

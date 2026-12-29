@@ -45,6 +45,8 @@ See [Graphical menu](https://github.com/PicoPlus-devel/pico-pacPlus/blob/main/RE
 - **Xbox One and Xbox 360 controllers.** The menu showed the names of the A and B buttons the wrong way round.
 - **Quit game and Reset game** in the settings menu no longer react to LEFT and RIGHT, only to the play button. This applies to all boards.
 - The message for a game that does not fit in flash memory showed wrong numbers.
+- RP2040 with HDMI: no more red flashes in the menu, when the settings menu opens during a game, or when the screen saver starts.
+- RP2040 with HDMI: after a game had been played, the information screen of some games had no box art.
 - RP2040: on the game information screen, the texts of a game without box art were printed over each other.
 - RP2040: the screen saver skips a picture that is too large for the memory. The emulator stopped on it before.
 - PicoPocket: the speaker no longer pops when sound starts and stops.
