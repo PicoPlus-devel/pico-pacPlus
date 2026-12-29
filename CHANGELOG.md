@@ -1,6 +1,6 @@
 # CHANGELOG
 
-**v0.9** adds a graphical menu to the RP2350 boards, with the box art and details of the selected game beside the list, settings that open over the running game, three color themes and a splash screen with a tune. The metadata pack now covers more than three times as many games.
+**v0.9** adds a graphical menu to the RP2350 boards, with the box art and details of the selected game beside the list, settings that open over the running game, three color themes and a splash screen with a tune.
 
 **pico-pacPlus** is a Magnavox Odyssey² / Philips VideoPac (G7000) emulator for RP2040 and RP2350 boards. Cartridge dumps are loaded straight from an SD card, video and audio go out over HDMI or DVI, and USB, directly wired NES/SNES and Wii Classic controllers all work — as does a USB keyboard, which many Odyssey² titles need. Besides HDMI, LCD screens are supported, starting with the Fruit Jam Touch Deck and the PicoPocket handhelds.
 
@@ -36,8 +36,6 @@ Boards with an RP2350 (such as the Raspberry Pi Pico 2) have a new, graphical me
 - **Button clicks.** The menu can click when a button is pressed. Turn it on with *Button clicks* in the settings menu.
 - **No SAVE button.** The graphical menu saves changed settings when the settings are closed. *UNDO* takes the changes back, and *DEFAULT* restores the default values.
 
-The [metadata pack](https://github.com/PicoPlus-devel/pico-pacPlus/releases/latest/download/O2EMetadata.zip) now has box art and a description for 164 games and versions, instead of 49. To get them, download the pack again and copy it over the old one on the SD card. This also works with the RP2040 boards.
-
 The settings menu also has a new option *Reboot*, on all boards. *System info*, in the graphical menu, shows the version, the board configuration, the available space on the SD card, in flash memory, in SRAM and in PSRAM, and a QR code with the link to GitHub.
 
 See [Graphical menu](https://github.com/PicoPlus-devel/pico-pacPlus/blob/main/README.md#graphical-menu-rp2350).
@@ -45,7 +43,6 @@ See [Graphical menu](https://github.com/PicoPlus-devel/pico-pacPlus/blob/main/RE
 ## Fixes
 
 - **Xbox One and Xbox 360 controllers.** The menu showed the names of the A and B buttons the wrong way round.
-- **RP2350 boards without PSRAM, such as a Raspberry Pi Pico 2, on HDMI:** games crashed after they were written to flash memory. This fault was introduced with the progress bar.
 - **Quit game and Reset game** in the settings menu no longer react to LEFT and RIGHT, only to the play button. This applies to all boards.
 - The message for a game that does not fit in flash memory showed wrong numbers.
 - RP2040: on the game information screen, the texts of a game without box art were printed over each other.
@@ -57,19 +54,15 @@ See [Graphical menu](https://github.com/PicoPlus-devel/pico-pacPlus/blob/main/RE
 - RP2040: on the game information screen, the text beside the box art lines up with the text below it, and a description that is too long ends with "...".
 - When the board was reset while it read the SD card, the card was sometimes not found until the next reset.
 
-# v0.8
-
-## What's new
-
-- **Adafruit Fruit Jam Touch Deck.** The emulator now runs on an Adafruit Fruit Jam with the [Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) display instead of a monitor. Sound comes from the speaker or the headphone jack of the Fruit Jam. See [Fruit Jam Touch Deck](https://github.com/PicoPlus-devel/pico-pacPlus#fruit-jam-touch-deck).
-- **PicoPocket and PicoPocket Royale.** The emulator now runs on these handhelds, with a Raspberry Pi Pico 2 or a Raspberry Pi Pico, using their own display, buttons and speaker. If the colors look wrong, switch on Invert Colors in the settings menu. See [PicoPocket and PicoPocket Royale](https://github.com/PicoPlus-devel/pico-pacPlus/blob/main/README.md#picopocket-and-picopocket-royale).
-- **USB controllers.** A USB controller that briefly stopped responding stayed unresponsive until it was plugged in again. It now recovers by itself.
-- **Volume.** *Fruit Jam Volume Control* in the settings menu is now called *Volume* and also sets the level of the PicoPocket handhelds and the audio jack of the Olimex RP2040-PICO-PC. A short tune plays while it is selected, so you can hear the level. START + LEFT/RIGHT changes it during a game, as on the Fruit Jam.
-- Includes the changes of v0.7_bl (see [HISTORY.md](https://github.com/PicoPlus-devel/pico-pacPlus/blob/main/HISTORY.md)), which so far were only in pico-bootLoader's SD-card archive.
+# v0.8.1
 
 ## Fixes
 
-- **Boards with a Raspberry Pi Pico (RP2040):** a fault in the video output could make the picture freeze. It was found in the Game Boy emulator, which uses the same video code.
+- **RP2350 boards without PSRAM, such as a Raspberry Pi Pico 2, on HDMI:** games did not start. The emulator stopped after the game was written to flash memory. This fault was introduced in v0.8.
+
+## Changes
+
+- The [metadata pack](#downloads___) now has box art and descriptions for 164 games instead of 49. To use it, download the pack again and extract it to the root of the SD card.
 
 # previous changes
 
