@@ -28,6 +28,8 @@ Release notes are below, newest first. [Binaries for every board configuration a
 
 Boards with an RP2350 (such as the Raspberry Pi Pico 2) have a new, graphical menu. The buttons work as before. Boards with an RP2040 keep the text menu.
 
+![The graphical menu: list of games, game information, settings during a game and splash screen](https://github.com/PicoPlus-devel/pico-pacPlus/raw/main/assets/screenshots/menu.png)
+
 - **Game list.** The box art, genre, year, developer and number of players of the selected game are shown beside the list. This needs the [metadata pack](https://github.com/PicoPlus-devel/pico-pacPlus/releases/latest/download/O2EMetadata.zip) on the SD card; without it, a QR code leads to the download. With *Box art in list* turned off in the settings menu, the list uses the full width of the screen.
 - **Game information.** START shows the box art with the full description, which can now be scrolled.
 - **Settings.** The settings are grouped, with switches and sliders. During a game they open over the game, which remains visible behind them. The recently played games, the controller test, USB drive mode, messages and the progress screen have the same look.
