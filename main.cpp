@@ -66,7 +66,7 @@ const int8_t g_settings_visibility_o2em[MOPT_COUNT] = {
     [MOPT_EXIT_GAME]               = 0,                    // Exit Game, or back to menu. Always visible when in-game.
     [MOPT_RESET_GAME]              = 0,                    // Reset Game
     [MOPT_REBOOT_TO_LOADER]        = BOOTLOADER_BUILD,     // Return to emuLoader picker (only when built for the loader)
-    [MOPT_SAVE_RESTORE_STATE]      = 0,                    // Save / Restore State
+    [MOPT_SAVE_RESTORE_STATE]      = -1,                   // Not implemented in this port; 0 would still show it in-game
     [MOPT_SCREENMODE]              = 1,                    // Screen Mode
     [MOPT_SCANLINES]               = 0,                    // Scanlines toggle (superseded by Screen Mode)
     [MOPT_SCANLINE_TYPE]           = HSTX,                 // Scanline Type (HSTX only)
@@ -124,7 +124,8 @@ static inline int16_t apply_dvi_gain_i32(int x)
 }
 
 #define O2EM_COMBINED_MAGIC 0x4F32454DUL
-#define O2EM_COMBINED_FILE "/o2em_combined.bin"
+// Its name is on the progress screen of the second flash pass, see below
+#define O2EM_COMBINED_FILE "/Game with BIOS (step 2 of 2).bin"
 
 struct O2emCombinedHeader {
     uint32_t magic;
@@ -546,6 +547,11 @@ static void __not_in_flash_func(present_hstx_frame)(void)
 }
 #endif
 
+#if HSTX
+static const unsigned char *g_soundFrame = nullptr; // audio.c's buffer, until it is sent
+static int g_soundFrameLen = 0;
+#endif
+
 extern "C" void o2em_sound_output(unsigned char *buffer, int len)
 {
     // 1056 unsigned 8-bit mono samples at 44100Hz -> downsample to ~735 per frame (44100/60)
@@ -611,14 +617,33 @@ extern "C" void o2em_sound_output(unsigned char *buffer, int len)
         }
     }
 #else
-#if EXT_AUDIO_IS_ENABLED
-    bool audioJackConnected = Frens::isHeadPhoneJackConnected();
+    // Sent by sendAudioFrame(), at the same moment of every frame.
+    (void)target_samples;
+    (void)step;
+    g_soundFrame = buffer;
+    g_soundFrameLen = len;
 #endif
-    for (int i = 0; i < target_samples; i++)
+}
+
+#if HSTX
+// The sound of the frame that was just emulated. Called right after the new picture is copied, so
+// that Frens::soundFrameSamples() always sees the output at the same point.
+static void sendAudioFrame(void)
+{
+    const unsigned char *buffer = g_soundFrame;
+    if (!buffer)
+        return; // sent already
+    g_soundFrame = nullptr;
+    const int len = g_soundFrameLen;
+#if EXT_AUDIO_IS_ENABLED
+    const bool toDac = settings.flags.useExtAudio || Frens::isHeadPhoneJackConnected();
+#else
+    const bool toDac = false;
+#endif
+    const int count = Frens::soundFrameSamples(735, toDac);
+    for (int i = 0; i < count; i++)
     {
-        int idx = (int)(i * step);
-        if (idx >= len) idx = len - 1;
-        int sample = ((int)buffer[idx] - 128) << 8;
+        const int sample = ((int)buffer[i * len / count] - 128) << 8;
         int l = sample;
         int r = sample;
 
@@ -628,7 +653,7 @@ extern "C" void o2em_sound_output(unsigned char *buffer, int len)
 #endif
 
 #if EXT_AUDIO_IS_ENABLED
-        if (settings.flags.useExtAudio || audioJackConnected)
+        if (toDac)
         {
             EXT_AUDIO_ENQUEUE_SAMPLE(l, r);
             continue;
@@ -638,8 +663,8 @@ extern "C" void o2em_sound_output(unsigned char *buffer, int len)
         int gr = apply_dvi_gain_i32(r);
         hstx_push_audio_sample(gl, gr);
     }
-#endif
 }
+#endif
 
 // Translate a HID usage code (HID_KEY_*) into an O2 KEY_* index, or -1 if
 // unmapped. Covers the keys the O2 / G7400 keyboard exposes via the
@@ -895,12 +920,13 @@ extern "C" void o2em_poll_input()
 
 static void processPerFrame()
 {
-    Frens::PaceFrames60fps(false);
+    Frens::PaceFrames60fps(false, false, true); // a frame per picture, 60 Hz
 #if HSTX
     // Land the bulk vscreen->framebuffer copy in the ~1.4ms vblank that just
     // started — DMA hasn't begun active scanout yet, so no scanline is read
     // before its new pixels are written. See present_hstx_frame().
     present_hstx_frame();
+    sendAudioFrame();
 #endif
     Frens::pollHeadPhoneJack();
     EXT_AUDIO_POLL_HEADPHONE();
@@ -932,11 +958,11 @@ static void processPerFrame()
     if (showSettings)
     {
         showSettings = false;
-#if !HSTX
-        // The settings menu renders via the queue model (DrawScreen ->
-        // setLineBuffer); core1 must leave line-stream mode or the menu's feed
-        // stalls and the game freezes. Hand display back to the queue, run the
-        // menu, then resume line-streaming.
+#if FRENS_LCD_LINES
+        // The settings menu renders via the queue model; core1 must leave
+        // line-stream mode or the menu's feed stalls and the game freezes. With
+        // PicoDVI the menu takes the display over from the game by itself, and
+        // gives it back (menuShow() in pico_shared): the picture stays.
         suspendLineStream();
 #endif
         int rval = showSettingsMenu(true);
@@ -951,11 +977,100 @@ static void processPerFrame()
             init_vpp();
             clearscr();
         }
-#if !HSTX
+#if FRENS_LCD_LINES
         if (!key_done)          // if exiting the game, the loop teardown handles core1
             resumeLineStream();
 #endif
     }
+}
+
+// The large variables of loadBiosAndCart(): on the heap, as the stack is 4 KB and FatFs needs its part.
+struct LoadBuffers
+{
+    char bios_path[MAXC];
+    FILINFO fno;
+    FIL file;
+};
+
+static bool loadBiosAndCart(const char *selectedRom, LoadBuffers *b)
+{
+    init_rom_table();
+
+    if (search_for_bios(app_data.biosdir, b->bios_path, 0) != O2EM_SUCCESS)
+    {
+        strcpy(ErrorMessage, "No BIOS found in /bios/");
+        return false;
+    }
+
+    if (load_bios(b->bios_path, (unsigned char **)rom_table, &app_data) != O2EM_SUCCESS)
+    {
+        strcpy(ErrorMessage, "Error loading BIOS");
+        return false;
+    }
+
+    if (f_stat(selectedRom, &b->fno) != FR_OK)
+    {
+        strcpy(ErrorMessage, "Cannot stat ROM file");
+        return false;
+    }
+    ROM_FILE_SIZE = b->fno.fsize;
+
+    const unsigned char *romData =
+        reinterpret_cast<const unsigned char *>(ROM_FILE_ADDR);
+    if (load_cart_from_memory(romData, (long)ROM_FILE_SIZE, &app_data) != O2EM_SUCCESS)
+    {
+        strcpy(ErrorMessage, "Error loading ROM");
+        return false;
+    }
+
+    printf("BIOS: %s, VPP: %d, Euro: %d, Banks: %d\n",
+           b->bios_path, app_data.vpp, app_data.euro, app_data.bank);
+
+    if (!Frens::isPsramEnabled() && !app_data.megaxrom) {
+        O2emCombinedHeader hdr;
+        hdr.magic = O2EM_COMBINED_MAGIC;
+        hdr.crc = app_data.crc;
+        hdr.rom_file_size = ROM_FILE_SIZE;
+        hdr.bank = app_data.bank;
+        hdr.three_k = app_data.three_k;
+        hdr.exrom = app_data.exrom;
+        hdr.openb = app_data.openb;
+        hdr.megaxrom = app_data.megaxrom;
+        hdr.need_bios = app_data.need_bios;
+        hdr.vpp = app_data.vpp;
+        hdr.bios = app_data.bios;
+
+        FIL *fil = &b->file;
+        UINT bw;
+        if (f_open(fil, O2EM_COMBINED_FILE,
+                   FA_WRITE | FA_CREATE_ALWAYS) == FR_OK) {
+            f_write(fil, &hdr, sizeof(hdr), &bw);
+            f_write(fil, rom_table, 8 * 4096, &bw);
+            f_close(fil);
+
+            if (f_open(fil, ROMINFOFILE,
+                       FA_WRITE | FA_CREATE_ALWAYS) == FR_OK) {
+                const char *p = O2EM_COMBINED_FILE;
+                while (*p) f_putc(*p++, fil);
+                f_close(fil);
+            }
+
+            free_rom_table();
+            printf("Combined BIOS+ROM written, rebooting to flash...\n");
+            watchdog_enable(1, 1);
+            while (1) tight_loop_contents();
+        }
+    }
+    return true;
+}
+
+// Not inlined: main() stays active below everything else, the file list and the settings included.
+static bool __attribute__((noinline)) loadBiosAndCart(const char *selectedRom)
+{
+    LoadBuffers *b = (LoadBuffers *)Frens::f_malloc(sizeof(LoadBuffers));
+    const bool ok = loadBiosAndCart(selectedRom, b);
+    Frens::f_free(b);
+    return ok;
 }
 
 int main()
@@ -1049,85 +1164,11 @@ int main()
             }
         }
 
-        if (!loaded_from_flash) {
-            init_rom_table();
-
-            char bios_path[MAXC];
-            if (search_for_bios(app_data.biosdir, bios_path, 0) != O2EM_SUCCESS)
-            {
-                strcpy(ErrorMessage, "No BIOS found in /bios/");
-                printf("%s\n", ErrorMessage);
-                selectedRom[0] = 0;
-                continue;
-            }
-
-            if (load_bios(bios_path, (unsigned char **)rom_table, &app_data) != O2EM_SUCCESS)
-            {
-                strcpy(ErrorMessage, "Error loading BIOS");
-                printf("%s\n", ErrorMessage);
-                selectedRom[0] = 0;
-                continue;
-            }
-
-            FILINFO fno;
-            if (f_stat(selectedRom, &fno) != FR_OK)
-            {
-                strcpy(ErrorMessage, "Cannot stat ROM file");
-                printf("%s\n", ErrorMessage);
-                selectedRom[0] = 0;
-                continue;
-            }
-            ROM_FILE_SIZE = fno.fsize;
-
-            const unsigned char *romData =
-                reinterpret_cast<const unsigned char *>(ROM_FILE_ADDR);
-            if (load_cart_from_memory(romData, (long)ROM_FILE_SIZE, &app_data) != O2EM_SUCCESS)
-            {
-                strcpy(ErrorMessage, "Error loading ROM");
-                printf("%s\n", ErrorMessage);
-                selectedRom[0] = 0;
-                continue;
-            }
-
-            printf("BIOS: %s, VPP: %d, Euro: %d, Banks: %d\n",
-                   bios_path, app_data.vpp, app_data.euro, app_data.bank);
-
-            if (!Frens::isPsramEnabled() && !app_data.megaxrom) {
-                O2emCombinedHeader hdr;
-                hdr.magic = O2EM_COMBINED_MAGIC;
-                hdr.crc = app_data.crc;
-                hdr.rom_file_size = ROM_FILE_SIZE;
-                hdr.bank = app_data.bank;
-                hdr.three_k = app_data.three_k;
-                hdr.exrom = app_data.exrom;
-                hdr.openb = app_data.openb;
-                hdr.megaxrom = app_data.megaxrom;
-                hdr.need_bios = app_data.need_bios;
-                hdr.vpp = app_data.vpp;
-                hdr.bios = app_data.bios;
-
-                FIL fil;
-                UINT bw;
-                if (f_open(&fil, O2EM_COMBINED_FILE,
-                           FA_WRITE | FA_CREATE_ALWAYS) == FR_OK) {
-                    f_write(&fil, &hdr, sizeof(hdr), &bw);
-                    f_write(&fil, rom_table, 8 * 4096, &bw);
-                    f_close(&fil);
-
-                    FIL info;
-                    if (f_open(&info, ROMINFOFILE,
-                               FA_WRITE | FA_CREATE_ALWAYS) == FR_OK) {
-                        const char *p = O2EM_COMBINED_FILE;
-                        while (*p) f_putc(*p++, &info);
-                        f_close(&info);
-                    }
-
-                    free_rom_table();
-                    printf("Combined BIOS+ROM written, rebooting to flash...\n");
-                    watchdog_enable(1, 1);
-                    while (1) tight_loop_contents();
-                }
-            }
+        if (!loaded_from_flash && !loadBiosAndCart(selectedRom))
+        {
+            printf("%s\n", ErrorMessage);
+            selectedRom[0] = 0;
+            continue;
         }
 
         // Initialize emulator

@@ -93,6 +93,9 @@ add_executable(${projectname}
     DefaultSS444.c
     DefaultSS555.c
 )
+if(NOT PICO_PLATFORM STREQUAL "rp2040")
+    target_sources(${projectname} PRIVATE splash_gfx.cpp) # the splash of the graphical menu
+endif()
 
 pico_set_program_name(${projectname} "${projectname}")
 pico_set_program_version(${projectname} "0.1")
@@ -178,6 +181,11 @@ if(NOT PICO_PLATFORM STREQUAL "rp2040")
         PICO_STACK_SIZE=3072
     )
 endif()
+
+# HSTX: how full the HDMI sound queue may get, in packets of 4 samples; samples beyond that are
+# dropped. The default of 200 leaves a frame's 735 samples a reserve of 0.7 ms, this one 2.5 ms
+# (Frens::soundFrameSamples()). The queue has 256 entries either way: no memory.
+target_compile_definitions(${projectname} PRIVATE HSTX_AUDIO_DI_HIGH_WATERMARK=240)
 
 if(DEFINED PICO_DEFAULT_UART_TX_PIN)
     message(STATUS "Using PICO_DEFAULT_UART_TX_PIN: ${PICO_DEFAULT_UART_TX_PIN}")
@@ -294,6 +302,7 @@ target_include_directories(${projectname} PRIVATE
 add_subdirectory(o2em2-1.51)
 add_subdirectory(pico_lib/dvi)
 add_subdirectory(pico_lib/util)
+set(FRENS_GFX_MENU 1) # the graphical menu, on the RP2350 (pico_shared/menu_gfx.h)
 add_subdirectory(pico_shared)
 add_subdirectory(tusb_xinput xinput_host)
 

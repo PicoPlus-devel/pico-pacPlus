@@ -1,0 +1,259 @@
+# The games that mkmetadata.py adds to the metadata pack.
+#
+# = name | genre | year | developer | publisher | players
+# the text, on one line
+# : other names of the game in the No-Intro lists, separated by ;
+#
+# An entry with a name only stands for a game that the pack already has; its lines : name other editions.
+
+= Atlantis | Shoot-'em-up | 1982 | Imagic | Imagic | 1
+The lost city of Atlantis is under attack. Waves of Gorgon vessels fly over the city, each time a little lower, and those that come low enough destroy a part of it. Fire from the command posts at the edges of the city to stop them. The ships become faster as the game goes on, and it ends when the last building is gone.
+
+= Attack of the Timelord! | Shoot-'em-up | 1982 | Magnavox | Magnavox | 1
+Spyrus the Deathless, the Timelord of Chaos, sends his fleet of time ships after you. Move your time machine along the bottom of the screen and shoot them with its laser cannon. The ships have four kinds of weapons, which appear one by one in the first levels. The game speaks with The Voice, the speech module of the Odyssey 2.
+: Attack of the Timelord
+
+= Terrahawks | Shoot-'em-up | 1983 | Philips | Philips | 1
+The European edition of Attack of the Timelord, named after the television series Terrahawks by Gerry Anderson. Move your ship along the bottom of the screen and shoot the attackers that whirl out of the centre, while you avoid the weapons that they drop.
+
+= Neutron Star | Action | 1983 | Philips | Philips | 1
+A neutron star threatens to swallow everything around it. Fly your spaceship to the edge of the screen to pick up a boulder, carry it towards the star and release it there, so that the star is fed. A ship that comes too close is destroyed. Without a boulder on board, the ship can fire rockets.
+: Buraco Negro
+
+= Chez Maxime | Action | 1983 | TO TEK International | TO TEK International | 1
+A busy day in a French restaurant. The staff of Chez Maxime hurry over the floors and stairs of the building to serve the guests in time, and to keep the money coming in. This game was made in France for the Jopac, the French version of the Videopac+.
+
+= Clay Pigeon! | Shooting | 1982 | Philips do Brasil | Philips do Brasil | 1
+Clay pigeon shooting as an Olympic sport. A trap in the left corner launches the targets, and you stand in the right corner with your gun. Aim well ahead of the clay pigeon, and hit as many of them as you can.
+: Clay Pigeon
+
+= Nightfighter | Simulation | 1985 | GST Video | Philips do Brasil | 1
+A combat flight on a night mission. Take off in your fighter plane, find and destroy the target, avoid the attacks of the enemy and return safely to your base. Released in Brazil as Comando Noturno.
+: Comando Noturno
+
+= Computer Golf! | Sports | 1978 | Magnavox | Magnavox | 1-4
+Golf for one to four players. An electronic golfer plays the holes seen from above, and the picture changes to a close-up of the green for the putt. Trees stop the ball, and a golfer who drives into them shows his feelings. The player with the fewest strokes wins.
+: Computer Golf
+
+= Computer Intro! | Educational | 1979 | Magnavox | Magnavox | 1
+An introduction to programming. With the keyboard you write a small program in an assembler language, run it and see the result on the television. The programs are gone when the console is switched off. In Europe this cartridge is called Computer Programmer. A USB keyboard is needed.
+: Computer Intro
+
+= Demon Attack | Shoot-'em-up | 1982 | Imagic | Imagic | 1-2
+Brightly colored demons appear in the sky in waves, move in unpredictable patterns and drop bombs and laser beams. Shoot them with the laser cannon at the bottom of the screen. In later waves, a demon that is hit splits into two smaller ones.
+
+= Dynasty! | Board Game | 1979 | Magnavox | Magnavox | 1-2
+A board game of strategy on a field of eight by eight squares. Two armies start in the centre and try to capture the pieces of the other by enclosing them. Play against another person or against the computer, with a timer if you like.
+: Dynasty
+
+= Exojet | Shoot-'em-up | 1983 | TO TEK International | TO TEK International | 1
+Fly through a narrow canyon between high walls, seen from behind, and shoot what comes towards you. This game was made in France for the Jopac, the French version of the Videopac+, and uses its more detailed graphics.
+
+= Frogger | Action | 1983 | Parker Brothers | Parker Brothers | 1
+Help the frogs to their homes on the other side. First cross a busy road without being run over, and then the river, by jumping on logs and turtles. The frog cannot swim, and the time is limited. A conversion of the arcade game by Konami.
+
+= The Great Wall Street Fortune Hunt | Strategy | 1982 | Magnavox | Magnavox | 1-2
+A model of the stock exchange. Buy and sell shares, from safe blue chips to risky newcomers, and watch the news that runs over the screen: every message makes some shares rise and others fall. The aim is to become as rich as you can. It is one of the Odyssey 2 games that came with a game board.
+: Great Wall Street Fortune Hunt, The; Wall Street
+
+= Invaders from Hyperspace! | Shoot-'em-up | 1979 | Magnavox | Magnavox | 1-2
+Two robot battle cruisers guard a pair of solar systems against invaders that appear from hyperspace. Each player steers one of them and scores by shooting the invaders. Hitting the other player gives no points. In Europe this game is called Laser War.
+: Invaders from Hyperspace
+
+= Helicopter Rescue! | Action | 1983 | Magnavox | Philips | 1
+People wait for help on the roof of a hotel. Fly the rescue helicopter to them, pick them up and bring them to the rescue station. Save as many people as you can before the time runs out.
+: Helicopter Rescue
+
+= Interpol | Strategy | - | GST Video | - | 2
+A game for two players. One player controls two spies who carry secret information and try to leave the country by air or by sea. The other controls two police officers who have to stop them. This game was not released when the Videopac was on sale.
+
+= Keyboard Creations! | Miscellaneous | 1981 | Magnavox | Magnavox | 1
+Turns the television into a message board. Type a message, which then scrolls over the screen, set a second message that appears every half minute, and add a digital clock. A USB keyboard is needed.
+: Keyboard Creations
+
+= Newscaster | Miscellaneous | - | Philips | Philips | 1
+Turns the television into a message board. Type a message, which then scrolls over the screen, set a second message that appears every half minute, and add a digital clock. In America this cartridge is called Keyboard Creations! A USB keyboard is needed.
+
+= Killer Bees! | Action | 1983 | Magnavox | Magnavox | 1
+Beebots from the planet BEM invade the Earth, protected by swarms of killer bees. You control a swarm of white bees. Fly over the Beebots to sting them, until they stop moving. Every Beebot leaves a grave marker, which is an obstacle for the others. Stay away from the killer bees.
+: Killer Bees; Ruche Infernale, La
+
+= Verkehrsspiele 1 | Educational | 1982 | Philips | Philips | -
+A game that teaches children how to behave in traffic. It was given to primary schools in a part of West Germany, together with a second game and a Videopac G7000. Members of the Videopac club later received it as Kinder im Verkehr 1.
+: Kinder im Verkehr 1
+
+= Verkehrsspiele 2 | Educational | 1982 | Philips | Philips | -
+The second of two games that teach children how to behave in traffic. They were given to primary schools in a part of West Germany, together with a Videopac G7000.
+
+= Loony Balloon | Action | 1982 | Philips do Brasil | Philips do Brasil | 1
+A child walks through a playground with a balloon that sways on its string. Avoid everything that can make the balloon burst, and calm it down before you go through the exit.
+
+= Martian Threat | Shoot-'em-up | 2008 | GST Video | Classic Consoles Center | 1
+Martians in orbit prepare to destroy all life on Earth. A fighting probe has slipped into their ship and must hold them until the laser cannon on Earth is ready. The probe drifts until you give reverse thrust, and it shoots diagonally only. Shoot the Martians and their energy bombs, which become more powerful with every colour. The game was released in 2008.
+
+= Matchmaker! / Logix! / Buzzword! | Puzzle | 1978 | Magnavox | Magnavox | 1-2
+Three games on one cartridge. Matchmaker! is a memory game in which you find the pairs behind twenty letters. In Logix! you work out a hidden number of five digits from the hints that you get after every try. Buzzword! is a word game like hangman. A USB keyboard is needed.
+: Matchmaker + Logix + Buzzword
+
+= Mission Impossible / Programmed Trip | Action | 2006 | Ectron Eletronica | Humanoid Games | 1
+Two games on one cartridge. In Mission Impossible a cargo ship travels along the lines of a grid. Place robots on the crossings to change its course and to keep it away from the bounty hunters. In Programmed Trip you plan the whole route beforehand. The cartridge was made in Brazil and released in 2006.
+: Mission Impossible
+
+= Moto-Crash | Racing | 1984 | TO TEK International | TO TEK International | 1
+A motorcycle race against the clock. Ride as far as you can in three minutes, on one of four circuits or on a random one. On the way, night falls and the road becomes wet, snowy and finally icy, so that the motorcycle has less and less grip. Riding far without a crash gives extra time.
+
+= Nightmare | Action | 1983 | Philips | Philips | 1
+You are in a haunted house, and the only way out is a hatch in the attic, which keeps moving. Climb the three floors that lead there. On every floor waits a ghost who wants to keep you inside.
+
+= Nimble Numbers Ned! | Educational | 1982 | Magnavox | Magnavox | 1
+Practise arithmetic with Ned, who jumps over rolling barrels while you solve the sums. The game speaks with The Voice, the speech module of the Odyssey 2.
+: Nimble Numbers Ned
+
+= Norseman | Strategy | 1983 | GST Video | Philips | 1
+An adventure of the Vikings on a field of hexagons. Move your warrior from one hexagon to the next, between opponents and treasures. The French name on the box is Le Casque d'Or, the golden helmet.
+
+= Out of this World! / Helicopter Rescue! | Action | 1979 | Magnavox | Magnavox | 1-2
+Two games on one cartridge. In Out of this World! you land a spacecraft on the moon with little fuel, and return to the mother ship. In Helicopter Rescue! you take people from the roof of the Doomsday Hotel to the rescue station, as many as you can in two minutes.
+: Out of This World + Helicopter Rescue; Out of this World + Helicopter Rescue
+
+= P.T. Barnum's Acrobats! | Action | 1982 | Magnavox | Magnavox | 1-2
+Under the big top, two acrobats jump on a teeter board and launch each other to the balloons above. Move the board so that the falling acrobat lands on it: the closer to the end, the higher the other one flies. In Europe this game is called Jumping Acrobats.
+: P.T. Barnum's Acrobats
+
+= Pinball! | Pinball | - | Ralph Baer | - | 1
+A pinball machine by Ralph Baer, the inventor of the first game console. It was not released when the Odyssey 2 was on sale.
+: Pinball
+
+= Play Tag | Action | 2009 | Philips | - | 1-2
+A game of tag for one or two players. Avoid being caught: the player who is tagged becomes the catcher. It was not released when the Videopac was on sale.
+: Playtag
+
+= Popeye | Action | 1983 | Parker Brothers | Parker Brothers | 1
+Olive Oyl drops tokens of her love, and Popeye has to catch them before they are lost. Brutus tries to stop him. With a can of spinach, Popeye is strong enough to hit back. A conversion of the arcade game by Nintendo.
+
+= Power Lords | Shoot-'em-up | 1983 | Magnavox | Magnavox | 1
+Based on the toys of the same name. Fly your space sled near Volcan Rock, which is guarded by a space serpent with laser eyes. Avoid the serpent, falling rocks and lava, and the gravity rays from the doors in the volcano, and shoot to stun the serpent.
+
+= Q*bert | Action | 1983 | Parker Brothers | Parker Brothers | 1
+Q*bert jumps over a pyramid of cubes, and every cube that he lands on changes color. Change all cubes to complete the pyramid, and avoid the creatures that come down from the top. A conversion of the arcade game by Gottlieb.
+: Q-Bert
+
+= Red Baron | Simulation | - | - | - | 1
+A flight in a fighter plane from the First World War, seen from the cockpit. Keep an eye on the fuel and the altitude, find the enemy planes and shoot them down. This is a prototype that was not released.
+
+= Air Battle | Simulation | - | - | - | 1
+An air battle seen from the cockpit. Keep an eye on the fuel and the altitude, find the enemy planes and shoot them down. This is a later version of the prototype Red Baron, with the more detailed graphics of the Videopac+.
+
+= Robot City | Shoot-'em-up | 1983 | - | - | 1
+Destroy the four Andromeda robots in the maze. A force field protects them, so they can only be hit in the back. They fire as soon as you cross their line of fire, even through walls. Robots that destroy each other give extra points. This is a prototype that was not released.
+
+= Secret of the Pharaohs | Puzzle | 1981 | Philips | Philips | 2
+A puzzle for two players. Each player has a pyramid of blocks and has to find the right place for the stones, one layer after the other. After every try, a number shows how many stones are in the right place. The first player to complete all layers wins.
+: O Segredo do Farao
+
+= Shark Hunter | Action | 2006 | GST Video | Classic Consoles Center | 1
+Protect the fish from the sharks with a harpoon. The fish are held by rows of nets, which the sharks eat. Swim to a hole to repair it, and rest on the ice floes, but not for too long, because the sharks eat those as well. The fish that are left at the end of a stage give points. The game was released in 2006.
+
+= Showdown in 2100 A.D. | Action | 1979 | Magnavox | Magnavox | 1-2
+A duel in the old west between two gunslingers, against another player or the computer. Each has six bullets, which bounce between the trees. Walk to the tree in your own color to find new ones. The first to hit the other ten times wins. In Europe this game is called Gunfighter.
+
+= Sid the Spellbinder! | Shoot-'em-up | 1982 | Magnavox | Magnavox | 1
+Giant Sid the Spellbinder snakes down the screen. Shoot its ten parts with a limited number of missiles, before it reaches the bottom and eats your reserve. After every attack The Voice, the speech module of the Odyssey 2, asks you to spell a few words, and each correct word gives new missiles. A USB keyboard is needed for that part.
+: Sid the Spellbinder
+
+= Smithereens! | Action | 1982 | Magnavox | Magnavox | 2
+Two players, each with a fortress and a catapult. The longer you pull, the further the stone flies. Every hit takes a piece from the fortress of the other, and a stone that falls short may hit the soldier beside it. In Europe this game is called Stone Sling.
+: Smithereens
+
+= Spider-Man | Action | - | Parker Brothers | Parker Brothers | 1
+Climb a tall building with your web, catch the criminals in the windows and defuse the bombs of the Green Goblin. Based on the first video game with a character from Marvel Comics. This version is a prototype that was not released.
+
+= Super Cobra | Shoot-'em-up | 1983 | Parker Brothers | Parker Brothers | 1
+Fly a combat helicopter over a landscape that scrolls by, through tunnels and over cities. Destroy the rockets and tanks on the ground with your gun and bombs, and hit the fuel tanks to keep flying. A conversion of the arcade game by Konami.
+
+= Syracuse | Shoot-'em-up | 1983 | TO TEK International | TO TEK International | 1
+In 213 B.C. the Romans besiege the town of Syracuse on Sicily. According to the legend, Archimedes set their ships on fire with a mirror that reflected the sunlight. Do the same from the top of the tower, between sunrise and sunset, before the ships reach the shore.
+
+= Trans American Rally | Racing | 1983 | Philips | Philips | 1
+A car race across the United States, from one city to the next. The game was made for the Videopac+ and uses its more detailed graphics.
+
+= Le Tresor Englouti | Action | 1983 | TO TEK International | TO TEK International | 1
+The sunken treasure. Dive from the ship to the bottom of the sea, between the fish and the rocks, and bring the treasure to the surface. This game was made in France for the Jopac, the French version of the Videopac+.
+: Tresor Englouti, Le
+
+= Tutankham | Action | 1983 | Parker Brothers | Parker Brothers | 1
+Explore the maze of an Egyptian tomb. Snakes, bats and other creatures chase you, and your laser fires only to the left and to the right. Find the keys that open the doors, collect the treasures and leave before the time is up. A flash bomb clears the screen, once. A conversion of the arcade game by Konami. This version was not released.
+
+= Type & Tell! | Educational | 1982 | Magnavox | Magnavox | 1
+Type a word or a sentence, and the console says it. The manual has ideas for games to play with it. The game needs The Voice, the speech module of the Odyssey 2. A USB keyboard is needed.
+: Type & Tell
+
+= UFO! | Shoot-'em-up | 1981 | Magnavox | Magnavox | 1
+Patrol a part of space that is full of UFOs. Some of them merge into hunters that chase your ship. A force field around the ship destroys what it touches, and also shows the direction in which the laser fires. In Europe this game is called Satellite Attack.
+: UFO
+
+= Videopac Chess | Board Game | 1982 | Philips | Philips | 1
+Chess against the computer, with six levels. The console was too slow for chess, so this cartridge came with a separate module that had a processor and memory of its own. Moves are typed as coordinates, so a USB keyboard is needed.
+: Chess
+
+= K.C. Munchkin! | Action | 1981 | Magnavox | Magnavox | 1
+Guide the Munchkin through the maze and eat all munchies, which keep moving. The ghosts chase you, except for a short time after you have eaten a flashing munchie. There are several mazes, and you can make your own. After a famous lawsuit about its similarity to Pac-Man, the game was taken out of the shops. In Europe it is called Munchkin.
+: K.C. Munchkin
+
+# Other editions of games that the pack has
+= 4 in 1 Row
+: 4 en 1 Ligne
+= Flipper Game
+: Billard Electrique; Flipper Game
+= Electronic Billiards
+: Billiard Americain; Electronic Billiards
+= Blackjack
+: Blackjack
+= Depth Charge / Marksman
+: Bombardeio Submarino + Tiro ao Alvo
+= Cosmic Conflict
+: Conflit Cosmique; Guerre de l'Espace; Cosmic Conflict
+= Race / Spinout / Cryptogram
+: Course de Voitures + Autodrome + Cryptogramme; Race + Spin-out + Cryptogram
+= Chinese Logic
+: Desafio Chines
+= Ski
+: Faire du ski; Skiing
+= Electronic Ice Hockey / Electronic Soccer
+: Football Electronique + Hockey Electronique
+= Ten Pin Bowling / Basketball
+: Jeu de Quilles + Basket Ball; Jeu de Quilles + Basketball; Tenpin Bowling + Basketball
+= Quest for the Rings
+: La Quete des Anneaux
+= Mathematician / Echo
+: Mathematicien + Echo
+= Morse
+: Morse
+= Dam Buster
+: Mur Magique, Le
+= Catch the Ball / Noughts and Crosses
+: O Malabarista + Jogo da Velha
+= Take the Money and Run
+: Prendre l'Argent et Fuir
+= Electronic Volleyball
+: Volleyball Electronique
+= The Mousing Cat
+: Chat et Souris
+= Las Vegas Gambling
+: Las Vegas
+= Laser War
+: Guerre Laser
+= Pickaxe Pete
+: Pickaxe Pete
+= Stone Sling
+: Stone Sling
+= Satellite Attack
+: Satellite Attack
+= Super Bee
+: Super Bee
+= Jumping Acrobats
+: Jumping Acrobats
+= Freedom Fighters!
+: Freedom Fighters
+= Turtles
+: Turtles
