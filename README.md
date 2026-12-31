@@ -20,6 +20,31 @@ This project is part of a family of Raspberry Pi Pico emulator projects:
 - PC Engine / TurboGrafx-16: [pico-pcePlus](https://github.com/PicoPlus-devel/pico-pcePlus)
 - Multi-emulator bundle for the [Adafruit Fruit Jam](https://www.adafruit.com/product/6200): [retroJam](https://github.com/PicoPlus-devel/retroJam)
 
+## Screenshots
+
+Boards with an RP2350 have a [graphical menu](#graphical-menu-rp2350), boards with an RP2040 have a text menu.
+
+| RP2040 | RP2350 |
+|:--:|:--:|
+| <img src="assets/screenshots/list_rp2040.png" width="400" alt="RP2040: the list of games as text, with Alien Invaders - Plus selected"> | <img src="assets/screenshots/list_rp2350.png" width="400" alt="RP2350: the list of games, with the box art and details of Alien Invaders - Plus beside it"> |
+| Game list | Game list with box art |
+| <img src="assets/screenshots/settings_rp2040.png" width="400" alt="RP2040: the settings menu during a game"> | <img src="assets/screenshots/settings_rp2350.png" width="400" alt="RP2350: the settings menu over a running game"> |
+| Settings during a game | Settings over the running game |
+| <img src="assets/screenshots/splash_rp2040.png" width="400" alt="RP2040: the splash screen with the credits"> | <img src="assets/screenshots/splash_rp2350.png" width="400" alt="RP2350: the splash screen, with a television and a Videopac"> |
+| Splash screen | Splash screen |
+
+***
+
+<a id="setup-overview"></a>
+
+## Getting started
+
+1. **Choose a configuration.** [Possible configurations](#possible-configurations) lists the supported boards, with the file name for each and a link to its setup instructions.
+2. **Flash the emulator.** Download the `.uf2` for your configuration from the [Releases](https://github.com/PicoPlus-devel/pico-pacPlus/releases/latest) page; the table at the end of that page gives the file name for each board. Hold BOOTSEL, connect the board over USB, and copy the `.uf2` onto the `RP2350` drive that appears; on an RP2040 board, the drive is named `RPI-RP2`.
+3. **Prepare the SD card.** Format a microSD card as FAT32 (recommended) or exFAT and copy the games (`.bin`) to `/roms/O2E`. Subfolders are supported. Copy the BIOS of the Odyssey 2 to `/bios/o2rom.bin`; without it, no game starts (see [BIOS](#bios)). The games and the BIOS are not part of this project, and holding the rights to them is the user's responsibility.
+4. **Add metadata (optional).** The metadata pack adds box art and information about the games; see [Metadata](#metadata).
+5. **Play.** Insert the card, connect a controller or a USB keyboard and power on the board. In the menu, **UP** and **DOWN** choose a game, **A** starts it, **START** shows information about it, and **SELECT** opens the settings menu. During a game, **SELECT** + **START** opens the settings menu, which also has the entry to quit the game.
+
 ***
 
 ## What it emulates
@@ -28,16 +53,6 @@ This project is part of a family of Raspberry Pi Pico emulator projects:
 - **Dual joystick ports with auto-mirroring** — Odyssey 2 games freely choose which port to read (for example, *K.C. Munchkin!* reads port 1, *Alien Invaders* reads port 2). When only one USB gamepad is connected, the emulator automatically mirrors input to both emulated ports so all games work with a single controller. With two USB gamepads connected, each controls its own port for two-player games.
 - **USB keyboard passthrough** — The Odyssey 2 had a built-in membrane keyboard and many games (particularly the educational titles) require keyboard input. A connected USB keyboard is mapped directly onto the Odyssey 2 keyboard matrix.
 - **BIOS** — The Odyssey 2 BIOS (`o2rom.bin`) is loaded from `/bios/` on the SD card. See [BIOS](#bios) below.
-
-***
-
-## Setup Overview
-
-1. Prepare an SD card formatted as FAT32 (recommended) or exFAT.
-2. Transfer ROM files (`.bin`) to the card, preferably in `/roms/O2E` (subdirectory organization is supported).
-3. Place BIOS files in `/bios/` on the SD card (see [BIOS](#bios) below).
-4. Optionally install a [metadata pack](#metadata) for box art and descriptions.
-5. Insert the SD card into the device and use the menu to browse, select, and play games.
 
 ***
 
@@ -59,6 +74,37 @@ The [PCB for the Waveshare RP2350-PiZero](https://github.com/PicoPlus-devel/pico
 The Adafruit Fruit Jam can also be used with the [Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) display instead of a monitor; see [Fruit Jam Touch Deck](#fruit-jam-touch-deck).
 
 The emulator also runs on the PicoPocket and PicoPocket Royale handhelds, with their own display, buttons and speaker; see [PicoPocket and PicoPocket Royale](#picopocket-and-picopocket-royale).
+
+### Possible configurations
+
+The binaries are on the [Releases](https://github.com/PicoPlus-devel/pico-pacPlus/releases/latest) page.
+
+| Configuration | Binary | Setup |
+| --- | --- | --- |
+| Adafruit Fruit Jam | `picoPacPlus_AdafruitFruitJam_arm_piousb.uf2` | [Setup](https://github.com/PicoPlus-devel/pico-infonesPlus#adafruit-fruit-jam) |
+| Adafruit Fruit Jam with the Fruit Jam Touch Deck 2.8" | `picoPacPlus_AdafruitFruitJamTouchDeck_arm_piousb.uf2` | [Fruit Jam Touch Deck](#fruit-jam-touch-deck) |
+| Adafruit Metro RP2350 | `picoPacPlus_AdafruitMetroRP2350_arm.uf2` | [Setup](https://github.com/PicoPlus-devel/pico-infonesPlus#adafruit-metro-rp2350) |
+| Adafruit DVI Breakout and microSD breakout on a breadboard, or the [PicoNES PCB](#picones-pcb), with a Raspberry Pi Pico 2, Pico 2 W or Pimoroni Pico Plus 2 | `picoPacPlus_AdafruitDVISD_pico2_arm.uf2` | [Breadboard](https://github.com/PicoPlus-devel/pico-infonesPlus#raspberry-pi-pico-or-pico-2-setup-with-adafruit-hardware-and-breadboard), [PCB](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-raspberry-pi-pico-or-pico-2-and-pimoroni-pico-plus-2) |
+| Adafruit DVI Breakout and microSD breakout on a breadboard, or the [PicoNES PCB](#picones-pcb), with a Raspberry Pi Pico | `picoPacPlus_AdafruitDVISD_pico_arm.uf2` | [Breadboard](https://github.com/PicoPlus-devel/pico-infonesPlus#raspberry-pi-pico-or-pico-2-setup-with-adafruit-hardware-and-breadboard), [PCB](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-raspberry-pi-pico-or-pico-2-and-pimoroni-pico-plus-2) |
+| Adafruit DVI Breakout and microSD breakout on a breadboard, or the [PicoNES PCB](#picones-pcb), with a Raspberry Pi Pico W | `picoPacPlus_AdafruitDVISD_pico_w_arm.uf2` | [Breadboard](https://github.com/PicoPlus-devel/pico-infonesPlus#raspberry-pi-pico-or-pico-2-setup-with-adafruit-hardware-and-breadboard), [PCB](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-raspberry-pi-pico-or-pico-2-and-pimoroni-pico-plus-2) |
+| Pimoroni Pico DV Demo Base with a Raspberry Pi Pico 2, Pico 2 W or Pimoroni Pico Plus 2 | `picoPacPlus_PimoroniDVI_pico2_arm.uf2` | [Setup](https://github.com/PicoPlus-devel/pico-infonesPlus#raspberry-pi-pico-or-pico-2-setup-for-pimoroni-pico-dv-demo-base) |
+| Pimoroni Pico DV Demo Base with a Raspberry Pi Pico or Pico W | `picoPacPlus_PimoroniDVI_pico_arm.uf2` | [Setup](https://github.com/PicoPlus-devel/pico-infonesPlus#raspberry-pi-pico-or-pico-2-setup-for-pimoroni-pico-dv-demo-base) |
+| Adafruit Feather RP2040 with DVI Output Port and a microSD reader | `picoPacPlus_AdafruitFeatherDVI_arm.uf2` | [Setup](https://github.com/PicoPlus-devel/pico-infonesPlus#adafruit-feather-rp2040-with-dvi-hdmi-output-port-setup) |
+| Waveshare RP2350-PiZero | `picoPacPlus_WaveShareRP2350PiZero_arm_piousb.uf2` | [Setup](https://github.com/PicoPlus-devel/pico-infonesPlus#waveshare-rp2040rp2350-pizero-development-board) |
+| PCB for the Waveshare RP2350-PiZero, designed by Liu Szuping | `picoPacPlus_WaveShareRP2350PiZeroLiuPCB_arm_piousb.uf2` | [Setup](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-waveshare-rp2350-pizero) |
+| Waveshare RP2040-PiZero | `picoPacPlus_WaveShareRP2040PiZero_arm.uf2` | [Setup](https://github.com/PicoPlus-devel/pico-infonesPlus#waveshare-rp2040rp2350-pizero-development-board) |
+| Waveshare RP2350-Zero on the [PicoNES Mini PCB](#picones-mini-pcb) | `picoPacPlus_WaveShareRP2350ZeroWithPCB_arm.uf2` | [Setup](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-waveshare-rp2040rp2350-zero) |
+| Waveshare RP2040-Zero on the [PicoNES Mini PCB](#picones-mini-pcb) | `picoPacPlus_WaveShareRP2040ZeroWithPCB_arm.uf2` | [Setup](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-waveshare-rp2040rp2350-zero) |
+| Waveshare RP2350-USB-A on the [PicoNES Micro PCB](#picones-micro-pcb) | `picoPacPlus_WaveShare2350USBA_arm_piousb.uf2` | [Setup](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-waveshare-rp2350-usb-a) |
+| PicoPocket and PicoPocket Royale handhelds with a Raspberry Pi Pico 2 | `picoPacPlus_PicoPocket_arm.uf2` | [PicoPocket](#picopocket-and-picopocket-royale) |
+| PicoPocket and PicoPocket Royale handhelds with a Raspberry Pi Pico | `picoPacPlus_PicoPocketRP2040_arm.uf2` | [PicoPocket](#picopocket-and-picopocket-royale) |
+| Olimex RP2040-PICO-PC with a Raspberry Pi Pico 2 | `picoPacPlus_OlimexPicoPC_arm.uf2` | [Setup](https://github.com/PicoPlus-devel/pico-infonesPlus#olimex-rp2040-pico-pc) |
+| Pico Computer 3 | `picoPacPlus_PicoComputer3_arm.uf2` | [Setup](https://github.com/PicoPlus-devel/pico-infonesPlus#pico-computer-3) |
+| SpotPear HDMI with a Raspberry Pi Pico 2 or Pico 2 W | `picoPacPlus_SpotpearHDMI_pico2_arm.uf2` | [Spotpear](https://spotpear.com/index/product/detail/id/1207.html) |
+| SpotPear HDMI with a Raspberry Pi Pico | `picoPacPlus_SpotpearHDMI_pico_arm.uf2` | [Spotpear](https://spotpear.com/index/product/detail/id/1207.html) |
+| Murmulator M1 with a Raspberry Pi Pico 2 or Pico 2 W | `picoPacPlus_MurmulatorM1_pico2_arm.uf2` | [murmulator.ru](https://murmulator.ru) |
+| Murmulator M1 with a Raspberry Pi Pico | `picoPacPlus_MurmulatorM1_pico_arm.uf2` | [murmulator.ru](https://murmulator.ru) |
+| Murmulator M2 | `picoPacPlus_MurmulatorM2_arm.uf2` | [murmulator.ru](https://murmulator.ru) |
 
 ### PSRAM
 
@@ -218,7 +264,10 @@ A metadata pack can be downloaded from the [releases page](https://github.com/Pi
 
 On RP2350 boards the box art and details are also shown beside the list of games. The menu keeps the checksums of the games it has read in `/Metadata/O2E/romcrc.dat` (64.5 KB), so a game is read only once. The file can be deleted at any time; it is then created again.
 
-<img width="1920" height="1080" alt="Screenshot 2026-07-02 16-31-19" src="https://github.com/user-attachments/assets/4885c1a3-555f-4ee8-a8cb-1d2a3a4c935f" />
+| RP2040 | RP2350 |
+|:--:|:--:|
+| <img src="assets/screenshots/info_rp2040.png" width="400" alt="RP2040: box art, details and the start of the description of Alien Invaders - Plus"> | <img src="assets/screenshots/info_rp2350.png" width="400" alt="RP2350: box art, details and the description of Alien Invaders - Plus"> |
+| Information screen | Information screen with a description that scrolls |
 
 ***
 

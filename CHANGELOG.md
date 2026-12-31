@@ -13,7 +13,7 @@ Release notes are below, newest first. [Binaries for every board configuration a
 3. Pick the `.uf2` for your board from the [table at the bottom of this page](#downloads___), hold **BOOTSEL** while connecting the board over USB, and copy the file to the drive that appears. The board reboots into the emulator by itself.
 4. Optionally extract the [metadata pack](#downloads___) to the root of the card for box art and descriptions.
 
-[Full setup instructions are in the readme](https://github.com/PicoPlus-devel/pico-pacPlus#setup-overview). For board-by-board wiring, display modes, PCB designs and 3D-printable cases, see the [pico-infonesPlus documentation](https://github.com/PicoPlus-devel/pico-infonesPlus#setup) — the supported boards and their pinouts are identical between the two projects, only the firmware differs.
+[Full setup instructions are in the readme](https://github.com/PicoPlus-devel/pico-pacPlus#getting-started). For board-by-board wiring, display modes, PCB designs and 3D-printable cases, see the [pico-infonesPlus documentation](https://github.com/PicoPlus-devel/pico-infonesPlus#setup) — the supported boards and their pinouts are identical between the two projects, only the firmware differs.
 
 > [!IMPORTANT]
 > Both RP2040 (Pico 1) and RP2350 (Pico 2 and variants) boards are supported. RP2350 is recommended: a few games show minor visual glitches on RP2040.
